@@ -138,8 +138,15 @@ export default function ReviewerDashboardPage() {
 
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               <Link
-                href="/review/submit"
+                href="/referee-finder"
                 className="btn btn-primary btn-sm"
+                style={{ padding: "0.6rem 1.25rem", fontSize: "0.86rem", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" }}
+              >
+                <i className="fa-solid fa-magnifying-glass-plus"></i> Find a Peer Reviewer
+              </Link>
+              <Link
+                href="/review/submit"
+                className="btn btn-secondary btn-sm"
                 style={{ padding: "0.6rem 1.25rem", fontSize: "0.86rem", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" }}
               >
                 <i className="fa-solid fa-plus"></i> Lodge New Manuscript

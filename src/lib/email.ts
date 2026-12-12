@@ -5,9 +5,10 @@ interface EmailPayload {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
 }
 
-export async function sendEmail({ to, subject, html, text }: EmailPayload): Promise<{ success: boolean; messageId?: string; error?: string }> {
+export async function sendEmail({ to, subject, html, text, replyTo }: EmailPayload): Promise<{ success: boolean; messageId?: string; error?: string }> {
   try {
     const host = process.env.SMTP_HOST;
     const port = parseInt(process.env.SMTP_PORT || "587", 10);
@@ -39,12 +40,12 @@ export async function sendEmail({ to, subject, html, text }: EmailPayload): Prom
     const rawFrom = process.env.SMTP_FROM || "onboarding@resend.dev";
     const formattedFrom = rawFrom.includes("<") ? rawFrom : `AfriJournal Index <${rawFrom}>`;
 
-    const replyTo = process.env.SMTP_REPLY_TO || "afrijournalindex@gmail.com";
+    const effectiveReplyTo = replyTo || process.env.SMTP_REPLY_TO || "afrijournalindex@gmail.com";
 
     const info = await transporter.sendMail({
       from: formattedFrom,
       to,
-      replyTo,
+      replyTo: effectiveReplyTo,
       subject,
       text: text || html.replace(/<[^>]*>/g, ""),
       html

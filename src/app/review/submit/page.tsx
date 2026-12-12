@@ -72,7 +72,6 @@ function UnifiedReviewerPortalContent() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedReviewers, setSelectedReviewers] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [testOnSameAccount, setTestOnSameAccount] = useState(false);
   const [isAnonymized, setIsAnonymized] = useState(false);
   const [showInvitePreview, setShowInvitePreview] = useState(false);
   const [mobileTab, setMobileTab] = useState<"form" | "reviewers">("form");
@@ -274,8 +273,8 @@ Source: AfriJournal Index Reviewer Portal`;
       return;
     }
 
-    if (selectedReviewers.length === 0 && !testOnSameAccount) {
-      setError("Please match and select at least 1 reviewer from the matchmaker on the right (or enable test on my account) before lodging.");
+    if (selectedReviewers.length === 0) {
+      setError("Please match and select at least 1 reviewer from the matchmaker on the right before lodging.");
       return;
     }
 
@@ -298,8 +297,7 @@ Source: AfriJournal Index Reviewer Portal`;
           targetJournal: targetJournal.trim() || null,
           manuscriptFileUrl: fileUrl,
           excludedReviewers: excludedAuthors.trim() || null,
-          selectedReviewers: selectedReviewers.length > 0 ? selectedReviewers : null,
-          testOnSameAccount
+          selectedReviewers: selectedReviewers.length > 0 ? selectedReviewers : null
         })
       });
 
@@ -694,19 +692,6 @@ Source: AfriJournal Index Reviewer Portal`;
                   </div>
                 </div>
               </details>
-
-              {/* Dev / Test mode toggle */}
-              <div style={{ marginBottom: "1rem", padding: "0.6rem 0.75rem", background: "var(--color-bg-card-subtle)", border: "1px solid var(--color-border)", borderRadius: "6px" }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-main)" }}>
-                  <input
-                    type="checkbox"
-                    checked={testOnSameAccount}
-                    onChange={(e) => setTestOnSameAccount(e.target.checked)}
-                    style={{ width: "15px", height: "15px", accentColor: "var(--color-primary)" }}
-                  />
-                  <span>Test review on my account (Assign invitation to current logged-in user)</span>
-                </label>
-              </div>
 
               {/* Double-Blind Anonymization Certification Checkbox */}
               <div style={{ marginBottom: "1rem", padding: "0.75rem 0.85rem", background: isAnonymized ? "#ecfdf5" : "var(--color-bg-card-subtle)", border: `1px solid ${isAnonymized ? "#a7f3d0" : "var(--color-border)"}`, borderRadius: "8px" }}>

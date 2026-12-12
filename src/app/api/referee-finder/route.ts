@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import dns from "dns/promises";
+import { prisma } from "../../../lib/db";
+import { verifySessionToken } from "../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -45,16 +49,15 @@ const STOP_WORDS = new Set([
 function extractKeywords(title: string, abstract: string): string[] {
   const combined = `${title} ${title} ${abstract}`.toLowerCase();
   const words = combined.replace(/[^\w\s-]/g, " ").split(/\s+/);
-  
+
   const frequency: Record<string, number> = {};
   for (const w of words) {
     const clean = w.trim();
-    if (clean.length > 3 && !STOP_WORDS.has(clean) && !/^\d+$/.test(clean)) {
+    if (clean.length > 2 && !STOP_WORDS.has(clean) && !/^\d+$/.test(clean)) {
       frequency[clean] = (frequency[clean] || 0) + 1;
     }
   }
 
-  // Sort by frequency and select top terms
   return Object.entries(frequency)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
@@ -70,16 +73,504 @@ function normalizeAuthorName(name: string): string {
     .trim();
 }
 
+const DISPOSABLE_DOMAINS = new Set([
+  "example.com",
+  "example.org",
+  "test.com",
+  "mailinator.com",
+  "tempmail.com",
+  "guerrillamail.com",
+  "yopmail.com",
+  "afrijournalindex.org"
+]);
+
+function isContactableEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const lower = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lower)) return false;
+  const domain = lower.split("@")[1] || "";
+  if (DISPOSABLE_DOMAINS.has(domain)) return false;
+  if (lower === "arjessjournal@gmail.com" || domain === "arjess.org") return false;
+  if (lower.includes("diaspora.afrijournal")) return false;
+  if (lower.startsWith("reviewer_") || lower.startsWith("unclaimed_")) return false;
+  // Reject synthetic OpenAlex-harvested emails (e.g. name.a5035108578@domain)
+  if (/\.[a-z]\d{6,}@/.test(lower)) return false;
+  return true;
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hasWordMatch(text: string, term: string): { exact: boolean; prefix: boolean } {
+  if (!text || !term) return { exact: false, prefix: false };
+  const escaped = escapeRegExp(term.trim());
+  const exactRe = new RegExp(`\\b${escaped}\\b`, "i");
+  if (exactRe.test(text)) return { exact: true, prefix: true };
+  const prefixRe = new RegExp(`\\b${escaped}[a-z]*\\b`, "i");
+  return { exact: false, prefix: prefixRe.test(text) };
+}
+
+async function filterValidMxDomains(domains: string[]): Promise<Set<string>> {
+  const valid = new Set<string>();
+  await Promise.all(
+    domains.map(async domain => {
+      try {
+        const mx = await dns.resolveMx(domain);
+        if (Array.isArray(mx) && mx.length > 0) {
+          valid.add(domain);
+        }
+      } catch {
+        // Domain has no MX records
+      }
+    })
+  );
+  return valid;
+}
+
+async function getAuthenticatedUserId(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("afriJournalSession");
+    if (sessionCookie?.value) {
+      return verifySessionToken(sessionCookie.value);
+    }
+  } catch {
+    // Guest visitor
+  }
+  return null;
+}
+
+async function searchDatabaseReviewers(fieldQuery: string, countryFilter: string, isAuthenticated: boolean) {
+  const cleanPhrase = fieldQuery.trim().toLowerCase();
+  const tokens = cleanPhrase
+    .replace(/[^\w\s-]/g, " ")
+    .split(/\s+/)
+    .map(t => t.trim())
+    .filter(t => t.length >= 3 && !STOP_WORDS.has(t));
+
+  const searchTerms = tokens.length > 0 ? tokens : [cleanPhrase];
+  const tokenOrClauses = searchTerms.flatMap(term => [
+    { reviewerFields: { contains: term } },
+    { department: { contains: term } },
+    { bio: { contains: term } },
+    { publications: { some: { title: { contains: term } } } },
+    { claims: { some: { status: "VERIFIED", article: { title: { contains: term } } } } }
+  ]);
+
+  const users = await (prisma as any).user.findMany({
+    where: {
+      AND: [
+        {
+          OR: [
+            { isClaimed: true },
+            { isPeerReviewer: true, reviewerEmailVerified: true }
+          ]
+        },
+        { NOT: { email: { contains: "@afrijournalindex.org" } } },
+        { OR: tokenOrClauses }
+      ]
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      afriScholarId: true,
+      orcid: true,
+      institution: true,
+      department: true,
+      bio: true,
+      isClaimed: true,
+      isPeerReviewer: true,
+      reviewerFields: true,
+      reviewerEmailVerified: true,
+      totalCitations: true,
+      hIndex: true,
+      institutionRelation: {
+        select: {
+          name: true,
+          country: true
+        }
+      },
+      publications: {
+        take: 10,
+        orderBy: { citationCount: "desc" },
+        select: {
+          title: true,
+          venue: true,
+          publicationYear: true,
+          doi: true
+        }
+      },
+      claims: {
+        where: { status: "VERIFIED" },
+        take: 5,
+        select: {
+          article: {
+            select: {
+              title: true,
+              publishDate: true,
+              doi: true,
+              journal: { select: { name: true } }
+            }
+          }
+        }
+      }
+    },
+    take: 250
+  });
+
+  // Validate MX records for unique email domains
+  const candidateDomains = Array.from(
+    new Set<string>(
+      users
+        .map((u: any) => u.email)
+        .filter((e: string) => isContactableEmail(e))
+        .map((e: string) => e.split("@")[1].toLowerCase())
+    )
+  );
+  const validDomains = await filterValidMxDomains(candidateDomains);
+
+  const matched: Array<{
+    id: string;
+    name: string;
+    asid: string | null;
+    orcid: string | null;
+    institution: string;
+    country: string;
+    department: string | null;
+    expertise: string[];
+    email: string | null;
+    hasEmail: boolean;
+    isVerifiedReviewer: boolean;
+    totalCitations: number;
+    hIndex: number;
+    relevanceScore: number;
+    recentWorks: Array<{
+      title: string;
+      venue: string;
+      year: number | null;
+      doi: string | null;
+    }>;
+  }> = [];
+
+  for (const u of users) {
+    if (!isContactableEmail(u.email)) continue;
+    const domain = u.email.split("@")[1].toLowerCase();
+    if (!validDomains.has(domain)) continue;
+
+    const instName = u.institutionRelation?.name || u.institution || "African Academic Institution";
+    const country = u.institutionRelation?.country || "";
+    if (countryFilter && !country.toLowerCase().includes(countryFilter.toLowerCase())) {
+      continue;
+    }
+
+    // Parse clean expertise tags from reviewerFields, bio, and department
+    const bioText = u.bio || "";
+    const interests: string[] = [];
+    if (u.reviewerFields) {
+      String(u.reviewerFields)
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean)
+        .forEach(s => interests.push(s));
+    }
+    const discMatch = bioText.match(/\[Discipline:\s*(.*?)\]/i);
+    if (discMatch?.[1]) interests.push(discMatch[1].trim());
+    const intMatch = bioText.match(/\[Interests:\s*(.*?)\]/i);
+    if (intMatch?.[1]) {
+      intMatch[1].split(",").forEach((s: string) => {
+        const cleaned = s.trim();
+        if (cleaned) interests.push(cleaned);
+      });
+    }
+    if (u.department) interests.push(u.department);
+
+    const works = [
+      ...u.publications.map((p: any) => ({
+        title: p.title,
+        venue: p.venue || "Peer-Reviewed Venue",
+        year: p.publicationYear || null,
+        doi: p.doi || null
+      })),
+      ...u.claims.map((c: any) => ({
+        title: c.article.title,
+        venue: c.article.journal?.name || "AfriJournal Indexed Venue",
+        year: c.article.publishDate ? new Date(c.article.publishDate).getFullYear() : null,
+        doi: c.article.doi || null
+      }))
+    ];
+
+    const subjectText = [
+      u.reviewerFields || "",
+      u.department || "",
+      bioText,
+      ...interests,
+      ...works.map(w => w.title)
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const hasExactPhrase = Boolean(cleanPhrase && hasWordMatch(subjectText, cleanPhrase).exact);
+    const tokenMatches = searchTerms.map(t => hasWordMatch(subjectText, t));
+    const matchedTokenCount = tokenMatches.filter(m => m.prefix).length;
+
+    // Require exact phrase OR all meaningful tokens with word-boundary starts (prevents "remediation" matching "mediation")
+    if (!hasExactPhrase && matchedTokenCount < searchTerms.length) {
+      continue;
+    }
+
+    let score = hasExactPhrase ? 50 : 0;
+    for (const token of searchTerms) {
+      const rfMatch = hasWordMatch(u.reviewerFields || "", token);
+      const deptMatch = hasWordMatch(u.department || "", token);
+      const intMatchScore = interests.some(i => hasWordMatch(i, token).exact)
+        ? 14
+        : interests.some(i => hasWordMatch(i, token).prefix)
+        ? 8
+        : 0;
+      const workMatch = works.some(w => hasWordMatch(w.title, token).exact)
+        ? 14
+        : works.some(w => hasWordMatch(w.title, token).prefix)
+        ? 8
+        : 0;
+      const bioMatch = hasWordMatch(bioText, token);
+
+      score += (rfMatch.exact ? 24 : rfMatch.prefix ? 14 : 0);
+      score += (deptMatch.exact ? 18 : deptMatch.prefix ? 10 : 0);
+      score += intMatchScore;
+      score += workMatch;
+      score += (bioMatch.exact ? 8 : bioMatch.prefix ? 4 : 0);
+    }
+
+    const isVerifiedReviewer = Boolean(u.isPeerReviewer && u.reviewerEmailVerified);
+    if (isVerifiedReviewer) score += 25;
+    if (u.isClaimed) score += 5;
+
+    matched.push({
+      id: u.id,
+      name: u.name,
+      asid: u.afriScholarId ? u.afriScholarId.toLowerCase() : null,
+      orcid: u.orcid || null,
+      institution: instName,
+      country: country || "Africa",
+      department: u.department || null,
+      expertise: Array.from(new Set(interests)).slice(0, 5),
+      email: isAuthenticated ? u.email : null,
+      hasEmail: true,
+      isVerifiedReviewer,
+      totalCitations: u.totalCitations || 0,
+      hIndex: u.hIndex || 0,
+      relevanceScore: score,
+      recentWorks: works.slice(0, 3)
+    });
+  }
+
+  matched.sort(
+    (a, b) =>
+      Number(b.isVerifiedReviewer) - Number(a.isVerifiedReviewer) ||
+      b.relevanceScore - a.relevanceScore ||
+      b.totalCitations - a.totalCitations
+  );
+  return {
+    keywords: searchTerms,
+    scholars: matched.slice(0, 24)
+  };
+}
+
+async function fetchOpenAlexCandidates(searchQuery: string, excludedAuthors: any[], region: string, yearWindow: number) {
+  const currentYear = new Date().getFullYear();
+  const startYear = currentYear - (yearWindow === 5 ? 5 : 3);
+  const yearsFilter = Array.from({ length: currentYear - startYear + 1 }, (_, i) => startYear + i).join("|");
+
+  const worksUrl = `https://api.openalex.org/works?search=${encodeURIComponent(searchQuery)}&filter=publication_year:${yearsFilter}&per_page=25&api_key=${OPENALEX_KEY}&mailto=admin@afrijournalindex.org`;
+
+  const res = await fetch(worksUrl, {
+    headers: {
+      "User-Agent": "AfriJournalIndexRefereeFinder/1.0 (mailto:indexing@afrijournal.org)"
+    }
+  });
+
+  if (!res.ok) return [];
+
+  const data = await res.json();
+  const works = data.results || [];
+
+  const excludedList: string[] = Array.isArray(excludedAuthors)
+    ? excludedAuthors.map((a: any) => normalizeAuthorName(String(a || ""))).filter((a: string) => a.length > 2)
+    : [];
+  const excludedSet = new Set<string>(excludedList);
+
+  const candidatesMap = new Map<string, any>();
+
+  for (const work of works) {
+    const authorships = work.authorships || [];
+    const workAuthorNames = authorships.map((a: any) => normalizeAuthorName(a.author?.display_name || ""));
+    const hasExcludedAuthor = workAuthorNames.some((name: string) => {
+      for (const excluded of Array.from(excludedSet)) {
+        if (name.includes(excluded) || excluded.includes(name)) return true;
+      }
+      return false;
+    });
+
+    for (const authorship of authorships) {
+      const authorObj = authorship.author;
+      if (!authorObj?.display_name) continue;
+
+      const rawName = authorObj.display_name.trim();
+      const normName = normalizeAuthorName(rawName);
+
+      let isDirectMatch = false;
+      for (const excluded of Array.from(excludedSet)) {
+        if (normName.includes(excluded) || excluded.includes(normName)) {
+          isDirectMatch = true;
+          break;
+        }
+      }
+      if (isDirectMatch || hasExcludedAuthor) continue;
+
+      const authorKey = authorObj.id || normName;
+      const institution = authorship.institutions?.[0]?.display_name || "Academic Institution";
+      const countryCode = authorship.countries?.[0] || authorship.institutions?.[0]?.country_code || "";
+      const isAfrican = AFRICAN_COUNTRY_CODES.has(countryCode?.toUpperCase());
+      const countryName = COUNTRY_CODE_TO_NAME[countryCode?.toUpperCase()] || countryCode || "International";
+      const cleanOrcid = authorObj.orcid ? authorObj.orcid.replace(/^https?:\/\/orcid\.org\//i, "").trim() : null;
+
+      if (!candidatesMap.has(authorKey)) {
+        candidatesMap.set(authorKey, {
+          id: authorKey,
+          name: rawName,
+          institution,
+          country: countryName,
+          countryCode,
+          isAfrican,
+          orcid: cleanOrcid,
+          publicationCount: 0,
+          recentWorks: []
+        });
+      }
+
+      const candidate = candidatesMap.get(authorKey)!;
+      candidate.publicationCount += 1;
+
+      if (candidate.recentWorks.length < 3) {
+        const cleanDoi = work.doi ? work.doi.replace(/^https?:\/\/doi\.org\//i, "").trim() : null;
+        candidate.recentWorks.push({
+          title: work.title || "Scholarly Publication",
+          venue: work.primary_location?.source?.display_name || "Peer-Reviewed Journal",
+          year: work.publication_year || currentYear,
+          doi: cleanDoi,
+          url: work.primary_location?.landing_page_url || (cleanDoi ? `https://doi.org/${cleanDoi}` : null)
+        });
+      }
+    }
+  }
+
+  const candidateList = Array.from(candidatesMap.values());
+  if (region === "african") {
+    candidateList.sort((a, b) => {
+      if (a.isAfrican && !b.isAfrican) return -1;
+      if (!a.isAfrican && b.isAfrican) return 1;
+      return b.publicationCount - a.publicationCount;
+    });
+  } else {
+    candidateList.sort((a, b) => b.publicationCount - a.publicationCount);
+  }
+
+  return candidateList.slice(0, 12);
+}
+
+// GET /api/referee-finder?field=...&country=... - Simple editor search by field of study
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const field = (searchParams.get("field") || searchParams.get("q") || "").trim();
+    const country = (searchParams.get("country") || "").trim();
+    const includeExternal = searchParams.get("external") === "true";
+
+    if (!field) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a field of study or subject matter." },
+        { status: 400 }
+      );
+    }
+
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: "Please sign in to search for peer reviewers." },
+        { status: 401 }
+      );
+    }
+
+    const { keywords, scholars } = await searchDatabaseReviewers(field, country, true);
+
+    let externalCandidates: any[] = [];
+    if (includeExternal || scholars.length < 3) {
+      externalCandidates = await fetchOpenAlexCandidates(field, [], "african", 3).catch(() => []);
+    }
+
+    return NextResponse.json({
+      success: true,
+      authenticated: true,
+      field,
+      keywords,
+      scholars,
+      externalCandidates
+    });
+  } catch (error: any) {
+    console.error("Referee finder GET error:", error);
+    return NextResponse.json(
+      { success: false, error: error.message || "Failed to scan peer reviewers." },
+      { status: 500 }
+    );
+  }
+}
+
+// POST /api/referee-finder - Supports both simple editor scan (mode: "simple") and /review/submit concept matchmaker
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { 
-      title = "", 
-      abstract = "", 
-      excludedAuthors = [], 
+    const {
+      mode,
+      field = "",
+      country = "",
+      title = "",
+      abstract = "",
+      excludedAuthors = [],
       region = "african",
-      yearWindow = 3 
+      yearWindow = 3
     } = body;
+
+    if (mode === "simple" || (field && !title && !abstract)) {
+      const cleanField = String(field || "").trim();
+      if (!cleanField) {
+        return NextResponse.json(
+          { success: false, error: "Please enter a field of study or subject matter." },
+          { status: 400 }
+        );
+      }
+      const userId = await getAuthenticatedUserId();
+      if (!userId) {
+        return NextResponse.json(
+          { success: false, error: "Please sign in to search for peer reviewers." },
+          { status: 401 }
+        );
+      }
+      const { keywords, scholars } = await searchDatabaseReviewers(cleanField, String(country || ""), true);
+      const externalCandidates = scholars.length < 3
+        ? await fetchOpenAlexCandidates(cleanField, excludedAuthors, region, yearWindow).catch(() => [])
+        : [];
+
+      return NextResponse.json({
+        success: true,
+        authenticated: true,
+        field: cleanField,
+        keywords,
+        scholars,
+        externalCandidates
+      });
+    }
 
     if (!title.trim() && !abstract.trim()) {
       return NextResponse.json(
@@ -88,150 +579,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. In-memory concept extraction
     const keywords = extractKeywords(title, abstract);
-    const searchQuery = keywords.length > 0 
-      ? keywords.slice(0, 4).join(" ") 
-      : title.trim().slice(0, 60);
-
-    const currentYear = new Date().getFullYear();
-    const startYear = currentYear - (yearWindow === 5 ? 5 : 3);
-    const yearsFilter = Array.from({ length: currentYear - startYear + 1 }, (_, i) => startYear + i).join("|");
-
-    // 2. Query verified literature in OpenAlex
-    const worksUrl = `https://api.openalex.org/works?search=${encodeURIComponent(searchQuery)}&filter=publication_year:${yearsFilter}&per_page=30&api_key=${OPENALEX_KEY}&mailto=admin@afrijournalindex.org`;
-
-    const res = await fetch(worksUrl, {
-      headers: {
-        "User-Agent": "AfriJournalIndexRefereeFinder/1.0 (mailto:indexing@afrijournal.org)"
-      }
-    });
-
-    if (!res.ok) {
-      return NextResponse.json(
-        { success: false, error: "Academic bibliometrics search is momentarily unavailable." },
-        { status: 502 }
-      );
-    }
-
-    const data = await res.json();
-    const works = data.results || [];
-
-    // 3. Prepare excluded authors set for Conflict of Interest (COI) prevention
-    const excludedList: string[] = Array.isArray(excludedAuthors)
-      ? excludedAuthors
-          .map((a: any) => normalizeAuthorName(String(a || "")))
-          .filter((a: string) => a.length > 2)
-      : [];
-    const excludedSet = new Set<string>(excludedList);
-
-    // 4. Map and group candidates
-    const candidatesMap = new Map<string, {
-      id: string;
-      name: string;
-      institution: string;
-      country: string;
-      countryCode: string;
-      isAfrican: boolean;
-      orcid: string | null;
-      publicationCount: number;
-      recentWorks: Array<{
-        title: string;
-        venue: string;
-        year: number;
-        doi: string | null;
-        url: string | null;
-      }>;
-    }>();
-
-    for (const work of works) {
-      const authorships = work.authorships || [];
-      
-      // Check if any author in this work is an excluded author (co-authorship check)
-      const workAuthorNames = authorships.map((a: any) => normalizeAuthorName(a.author?.display_name || ""));
-      const hasExcludedAuthor = workAuthorNames.some((name: string) => {
-        for (const excluded of Array.from(excludedSet)) {
-          if (name.includes(excluded) || excluded.includes(name)) return true;
-        }
-        return false;
-      });
-
-      for (const authorship of authorships) {
-        const authorObj = authorship.author;
-        if (!authorObj?.display_name) continue;
-
-        const rawName = authorObj.display_name.trim();
-        const normName = normalizeAuthorName(rawName);
-
-        // COI Check: Skip if author matches excluded authors
-        let isDirectMatch = false;
-        for (const excluded of Array.from(excludedSet)) {
-          if (normName.includes(excluded) || excluded.includes(normName)) {
-            isDirectMatch = true;
-            break;
-          }
-        }
-        if (isDirectMatch) continue;
-
-        // COI Check: If this paper co-authored with an excluded author, skip candidate
-        if (hasExcludedAuthor) continue;
-
-        const authorKey = authorObj.id || normName;
-        const institution = authorship.institutions?.[0]?.display_name || "Academic Institution";
-        const countryCode = authorship.countries?.[0] || authorship.institutions?.[0]?.country_code || "";
-        const isAfrican = AFRICAN_COUNTRY_CODES.has(countryCode?.toUpperCase());
-        const countryName = COUNTRY_CODE_TO_NAME[countryCode?.toUpperCase()] || countryCode || "International";
-
-        const cleanOrcid = authorObj.orcid 
-          ? authorObj.orcid.replace(/^https?:\/\/orcid\.org\//i, "").trim()
-          : null;
-
-        if (!candidatesMap.has(authorKey)) {
-          candidatesMap.set(authorKey, {
-            id: authorKey,
-            name: rawName,
-            institution,
-            country: countryName,
-            countryCode,
-            isAfrican,
-            orcid: cleanOrcid,
-            publicationCount: 0,
-            recentWorks: []
-          });
-        }
-
-        const candidate = candidatesMap.get(authorKey)!;
-        candidate.publicationCount += 1;
-
-        if (candidate.recentWorks.length < 3) {
-          const cleanDoi = work.doi ? work.doi.replace(/^https?:\/\/doi\.org\//i, "").trim() : null;
-          candidate.recentWorks.push({
-            title: work.title || "Scholarly Publication",
-            venue: work.primary_location?.source?.display_name || "Peer-Reviewed Journal",
-            year: work.publication_year || currentYear,
-            doi: cleanDoi,
-            url: work.primary_location?.landing_page_url || (cleanDoi ? `https://doi.org/${cleanDoi}` : null)
-          });
-        }
-      }
-    }
-
-    // 5. Prioritize and sort candidates
-    let candidateList = Array.from(candidatesMap.values());
-
-    if (region === "african") {
-      // Prioritize African scholars first
-      candidateList.sort((a, b) => {
-        if (a.isAfrican && !b.isAfrican) return -1;
-        if (!a.isAfrican && b.isAfrican) return 1;
-        return b.publicationCount - a.publicationCount;
-      });
-    } else {
-      candidateList.sort((a, b) => b.publicationCount - a.publicationCount);
-    }
-
-    // Limit to top 12 verified candidates
-    const topCandidates = candidateList.slice(0, 12);
+    const searchQuery = keywords.length > 0 ? keywords.slice(0, 4).join(" ") : title.trim().slice(0, 60);
+    const topCandidates = await fetchOpenAlexCandidates(searchQuery, excludedAuthors, region, yearWindow);
 
     return NextResponse.json({
       success: true,
@@ -239,7 +589,6 @@ export async function POST(request: Request) {
       totalCandidatesFound: topCandidates.length,
       candidates: topCandidates
     });
-
   } catch (error: any) {
     console.error("Referee finder error:", error);
     return NextResponse.json(
