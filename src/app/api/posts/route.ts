@@ -12,14 +12,15 @@ export async function GET(request: Request) {
     const tag = searchParams.get("tag")?.trim();
     const authorId = searchParams.get("authorId");
     const likedBy = searchParams.get("likedBy");
-    const filter = searchParams.get("filter"); // "drafts" | "feed"
+    const filter = searchParams.get("filter"); // "drafts" | "following" | "feed"
+    const sort = searchParams.get("sort"); // "recent" | "top"
     const draftId = searchParams.get("draftId");
     const shareToken = searchParams.get("token");
     const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-    const limit = Math.min(50, Math.max(5, parseInt(searchParams.get("limit") || "15", 10)));
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "15", 10)));
     const skip = (page - 1) * limit;
 
-    // Optional user session to check like status
+    // Optional user session to check like/follow status
     let currentUserId: string | null = null;
     try {
       const cookieStore = await cookies();
@@ -29,6 +30,19 @@ export async function GET(request: Request) {
       }
     } catch {
       // Guest visitor
+    }
+
+    let followingIdsSet = new Set<string>();
+    if (currentUserId) {
+      try {
+        const follows = await (prisma as any).scholarFollow.findMany({
+          where: { followerId: currentUserId },
+          select: { followingId: true }
+        });
+        followingIdsSet = new Set(follows.map((f: any) => f.followingId));
+      } catch {
+        // Ignore if table not yet migrated
+      }
     }
 
     const where: any = {};
@@ -68,13 +82,24 @@ export async function GET(request: Request) {
       });
     }
 
-    // 2. Author's private drafts list
+    // 2. Author's private drafts list or Following feed
     if (filter === "drafts") {
       if (!currentUserId) {
         return NextResponse.json({ success: true, posts: [], total: 0, trendingTags: [] });
       }
       where.authorId = currentUserId;
       where.postType = { in: ["MANUSCRIPT_DRAFT", "PRIVATE"] };
+    } else if (filter === "following") {
+      if (!currentUserId || followingIdsSet.size === 0) {
+        return NextResponse.json({
+          success: true,
+          posts: [],
+          trendingTags: [],
+          pagination: { page, limit, total: 0, totalPages: 0 }
+        });
+      }
+      where.authorId = { in: Array.from(followingIdsSet) };
+      where.postType = { notIn: ["MANUSCRIPT_DRAFT", "PRIVATE"] };
     } else {
       // 3. Public community feed - strictly exclude private manuscript drafts to protect IP
       if (authorId) {
@@ -94,24 +119,49 @@ export async function GET(request: Request) {
       where.likes = { some: { userId: likedBy } };
     }
 
+    const orderBy = sort === "top"
+      ? [{ likesCount: "desc" }, { commentsCount: "desc" }, { createdAt: "desc" }]
+      : { createdAt: "desc" };
+
     const [total, postsRaw, allPostsWithTags] = await Promise.all([
       (prisma as any).post.count({ where }),
       (prisma as any).post.findMany({
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: "desc" },
+        orderBy,
         include: {
           author: {
             select: {
               id: true,
               name: true,
               role: true,
+              afriScholarId: true,
               institution: true,
               totalCitations: true,
               hIndex: true,
               institutionRelation: {
                 select: { country: true }
+              }
+            }
+          },
+          repostOf: {
+            select: {
+              id: true,
+              postType: true,
+              title: true,
+              content: true,
+              attachmentUrl: true,
+              attachmentName: true,
+              attachmentType: true,
+              createdAt: true,
+              author: {
+                select: {
+                  id: true,
+                  name: true,
+                  afriScholarId: true,
+                  institution: true
+                }
               }
             }
           },
@@ -127,6 +177,7 @@ export async function GET(request: Request) {
                 select: {
                   id: true,
                   name: true,
+                  afriScholarId: true,
                   institution: true
                 }
               }
@@ -170,11 +221,28 @@ export async function GET(request: Request) {
       commentsCount: p.commentsCount,
       sharesCount: p.sharesCount,
       hasLiked: Boolean(p.likes && p.likes.length > 0),
+      isFollowingAuthor: followingIdsSet.has(p.author.id),
       createdAt: p.createdAt,
+      repostOf: p.repostOf ? {
+        id: p.repostOf.id,
+        title: p.repostOf.title,
+        content: p.repostOf.content,
+        attachmentUrl: p.repostOf.attachmentUrl,
+        attachmentName: p.repostOf.attachmentName,
+        attachmentType: p.repostOf.attachmentType || "DOCUMENT",
+        createdAt: p.repostOf.createdAt,
+        author: {
+          id: p.repostOf.author.id,
+          name: p.repostOf.author.name,
+          afriScholarId: p.repostOf.author.afriScholarId ? p.repostOf.author.afriScholarId.toLowerCase() : null,
+          institution: p.repostOf.author.institution
+        }
+      } : null,
       author: {
         id: p.author.id,
         name: p.author.name,
         role: p.author.role,
+        afriScholarId: p.author.afriScholarId ? p.author.afriScholarId.toLowerCase() : null,
         institution: p.author.institution,
         country: p.author.institutionRelation?.country || null,
         totalCitations: p.author.totalCitations,
@@ -184,7 +252,10 @@ export async function GET(request: Request) {
         id: c.id,
         content: c.content,
         createdAt: c.createdAt,
-        author: c.author
+        author: {
+          ...c.author,
+          afriScholarId: c.author?.afriScholarId ? c.author.afriScholarId.toLowerCase() : null
+        }
       }))
     }));
 
@@ -255,7 +326,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { action, draftId, title, content, attachmentUrl, attachmentName, attachmentType, tags, audience, isDraft } = body;
+    const { action, draftId, postId, repostOfId, title, content, attachmentUrl, attachmentName, attachmentType, tags, audience, isDraft } = body;
 
     const cleanTitle = title ? title.trim() : null;
     const cleanContent = content ? content.trim() : "";
@@ -294,18 +365,19 @@ export async function POST(request: Request) {
       }
     }
 
-    // Action: Update existing draft manuscript
-    if ((action === "updateDraft" || action === "updatePost") && draftId) {
+    // Action: Update existing draft or published post
+    const targetEditId = postId || draftId;
+    if ((action === "updateDraft" || action === "updatePost") && targetEditId) {
       const existing = await (prisma as any).post.findUnique({
-        where: { id: draftId }
+        where: { id: targetEditId }
       });
 
       if (!existing || existing.authorId !== userId) {
-        return NextResponse.json({ success: false, error: "Draft not found or unauthorized." }, { status: 403 });
+        return NextResponse.json({ success: false, error: "Post not found or unauthorized." }, { status: 403 });
       }
 
       const updated = await (prisma as any).post.update({
-        where: { id: draftId },
+        where: { id: targetEditId },
         data: {
           title: cleanTitle,
           content: cleanContent,
@@ -314,13 +386,33 @@ export async function POST(request: Request) {
           attachmentType: normAttachmentType,
           tags: cleanTags,
           updatedAt: new Date()
+        },
+        include: {
+          author: {
+            select: {
+              id: true,
+              name: true,
+              role: true,
+              afriScholarId: true,
+              institution: true,
+              totalCitations: true,
+              hIndex: true
+            }
+          }
         }
       });
 
       return NextResponse.json({
         success: true,
-        message: "Draft updated successfully.",
-        post: updated
+        message: action === "updatePost" ? "Post updated successfully." : "Draft updated successfully.",
+        post: {
+          ...updated,
+          tags: updated.tags ? updated.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : [],
+          author: {
+            ...updated.author,
+            afriScholarId: updated.author.afriScholarId ? updated.author.afriScholarId.toLowerCase() : null
+          }
+        }
       });
     }
 
@@ -347,6 +439,89 @@ export async function POST(request: Request) {
         message: "Manuscript successfully published to the public AfriJournal feed!",
         post: published
       });
+    }
+
+    // Action: Repost / Quote-repost an existing public post (LinkedIn-style)
+    if (repostOfId) {
+      const original = await (prisma as any).post.findUnique({
+        where: { id: repostOfId },
+        select: { id: true, postType: true }
+      });
+
+      if (!original || original.postType === "MANUSCRIPT_DRAFT" || original.postType === "PRIVATE") {
+        return NextResponse.json({ success: false, error: "Original post cannot be reposted." }, { status: 404 });
+      }
+
+      const [repost] = await (prisma as any).$transaction([
+        (prisma as any).post.create({
+          data: {
+            authorId: userId,
+            postType: "REPOST",
+            repostOfId: original.id,
+            title: cleanTitle,
+            content: cleanContent,
+            tags: cleanTags
+          },
+          include: {
+            author: {
+              select: {
+                id: true,
+                name: true,
+                role: true,
+                afriScholarId: true,
+                institution: true,
+                totalCitations: true,
+                hIndex: true
+              }
+            },
+            repostOf: {
+              select: {
+                id: true,
+                title: true,
+                content: true,
+                attachmentUrl: true,
+                attachmentName: true,
+                attachmentType: true,
+                createdAt: true,
+                author: {
+                  select: {
+                    id: true,
+                    name: true,
+                    afriScholarId: true,
+                    institution: true
+                  }
+                }
+              }
+            }
+          }
+        }),
+        (prisma as any).post.update({
+          where: { id: original.id },
+          data: { sharesCount: { increment: 1 } }
+        })
+      ]);
+
+      return NextResponse.json({
+        success: true,
+        post: {
+          ...repost,
+          tags: repost.tags ? repost.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : [],
+          hasLiked: false,
+          isFollowingAuthor: false,
+          recentComments: [],
+          author: {
+            ...repost.author,
+            afriScholarId: repost.author.afriScholarId ? repost.author.afriScholarId.toLowerCase() : null
+          },
+          repostOf: repost.repostOf ? {
+            ...repost.repostOf,
+            author: {
+              ...repost.repostOf.author,
+              afriScholarId: repost.repostOf.author.afriScholarId ? repost.repostOf.author.afriScholarId.toLowerCase() : null
+            }
+          } : null
+        }
+      }, { status: 201 });
     }
 
     if (!content || !content.trim()) {
@@ -381,6 +556,7 @@ export async function POST(request: Request) {
             id: true,
             name: true,
             role: true,
+            afriScholarId: true,
             institution: true,
             totalCitations: true,
             hIndex: true
@@ -391,7 +567,17 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      post
+      post: {
+        ...post,
+        tags: post.tags ? post.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : [],
+        hasLiked: false,
+        isFollowingAuthor: false,
+        recentComments: [],
+        author: {
+          ...post.author,
+          afriScholarId: post.author.afriScholarId ? post.author.afriScholarId.toLowerCase() : null
+        }
+      }
     }, { status: 201 });
   } catch (error: any) {
     console.error("Create post error:", error);

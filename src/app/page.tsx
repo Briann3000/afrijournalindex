@@ -7,6 +7,7 @@ import { useLang } from "./LangContext";
 import Header from "./Header";
 import Footer from "./Footer";
 import AfricaMap from "./AfricaMap";
+import RecentPostsSidebar from "../components/RecentPostsSidebar";
 import { getJournalUrl } from "../lib/journal-utils";
 
 interface ShowcaseJournal {
@@ -275,7 +276,7 @@ export default function Home() {
                   </button>
                 </div>
 
-                <form 
+                <form
                   onSubmit={handleHeroSearch}
                   style={{
                     display: "flex",
@@ -293,13 +294,13 @@ export default function Home() {
                   <input
                     type="text"
                     placeholder={
-                      heroSearchType === "articles" 
+                      heroSearchType === "articles"
                         ? "Search peer-reviewed research articles (e.g. renewable energy, public health)..."
                         : heroSearchType === "journals"
-                        ? "Search African journals by title, publisher, or ISSN..."
-                        : heroSearchType === "scholars"
-                        ? "Search verified African researchers by name, institution, or ORCID..."
-                        : "Search peer-reviewed articles, African journals, and researchers..."
+                          ? "Search African journals by title, publisher, or ISSN..."
+                          : heroSearchType === "scholars"
+                            ? "Search verified African researchers by name, institution, or ORCID..."
+                            : "Search peer-reviewed articles, African journals, and researchers..."
                     }
                     value={heroSearchQuery}
                     onChange={(e) => setHeroSearchQuery(e.target.value)}
@@ -453,12 +454,12 @@ export default function Home() {
 
                     {/* Zero results preview state */}
                     {(!liveSearchResults.journals || liveSearchResults.journals.length === 0) &&
-                     (!liveSearchResults.articles || liveSearchResults.articles.length === 0) &&
-                     (!liveSearchResults.scholars || liveSearchResults.scholars.length === 0) && (
-                      <div style={{ padding: "1.2rem", textAlign: "center", color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-                        No instant matches found. Press <strong>Search</strong> to search full repository.
-                      </div>
-                    )}
+                      (!liveSearchResults.articles || liveSearchResults.articles.length === 0) &&
+                      (!liveSearchResults.scholars || liveSearchResults.scholars.length === 0) && (
+                        <div style={{ padding: "1.2rem", textAlign: "center", color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
+                          No instant matches found. Press <strong>Search</strong> to search full repository.
+                        </div>
+                      )}
 
                     {/* Bottom Action Footer */}
                     <div style={{ borderTop: "1px solid var(--color-border)", padding: "0.5rem 1rem 0.2rem", textAlign: "center" }}>
@@ -496,11 +497,11 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            
+
             {/* Hero Visual: Prestige Academic Indexation & Bibliometric Card with Ambient Backdrop */}
             <div className="hero-visual" style={{ position: "relative" }}>
               {/* Subtle ambient scholarly glow backdrop to prevent the 'naked' card look */}
-              <div 
+              <div
                 style={{
                   position: "absolute",
                   inset: "-15px",
@@ -554,12 +555,12 @@ export default function Home() {
                     </div>
 
                     {/* Bibliometric Verification List */}
-                    
+
                     {/* Card Action Link */}
                     <div style={{ marginTop: "1.2rem", paddingTop: "0.85rem", borderTop: "1px solid #f1f5f9" }}>
-                      <a 
-                        href={`/journal/${heroJournal.issn || heroJournal.id}`} 
-                        className="hover-primary" 
+                      <a
+                        href={`/journal/${heroJournal.issn || heroJournal.id}`}
+                        className="hover-primary"
                         style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "space-between" }}
                       >
                         <span>View Complete Report </span>
@@ -583,10 +584,6 @@ export default function Home() {
             <div className="stat-card">
               <div className="stat-num">1,900+</div>
               <div className="stat-label">{t.stats.journals}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-num">700,000+</div>
-              <div className="stat-label">Indexed Articles</div>
             </div>
             <div className="stat-card">
               <div className="stat-num">509,000+</div>
@@ -628,161 +625,167 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 5. Interactive African Research Map Section */}
-        <section style={{ padding: "4rem 0 2rem", background: "var(--color-bg-alt)" }}>
-          <div className="container">
-            <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-              <h2 style={{ fontSize: "2rem", fontWeight: 800, color: "var(--color-navy)" }}>
-                {t.map_section.title}
-              </h2>
-              <p style={{ color: "var(--color-text-muted)", maxWidth: "680px", margin: "0.5rem auto 0" }}>
-                {t.map_section.subtitle}
-              </p>
-            </div>
+        {/* Main Content + Right "Recent Posts" Sidebar */}
+        <div style={{ background: "var(--color-bg-alt)", borderBottom: "1px solid var(--color-border)" }}>
+          <div className="home-posts-layout">
+            <div style={{ minWidth: 0 }}>
+              {/* 5. Interactive African Research Map Section */}
+              <section style={{ padding: "3rem 0 2rem" }}>
+                <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+                  <h2 style={{ fontSize: "2rem", fontWeight: 800, color: "var(--color-navy)" }}>
+                    {t.map_section.title}
+                  </h2>
+                  <p style={{ color: "var(--color-text-muted)", maxWidth: "680px", margin: "0.5rem auto 0" }}>
+                    {t.map_section.subtitle}
+                  </p>
+                </div>
 
-            <AfricaMap />
-          </div>
-        </section>
+                <AfricaMap />
+              </section>
 
-        {/* 6. Top 10 African Journals Leaderboard */}
-        <section style={{ padding: "4.5rem 0", background: "var(--color-bg-card)", borderTop: "1px solid var(--color-border)" }}>
-          <div className="container">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
-              <div>
-                <span className="journal-tag" style={{ marginBottom: "0.5rem" }}>Continental Impact</span>
-                <h2 style={{ fontSize: "1.85rem", fontWeight: 800, color: "var(--color-navy)", margin: "0.3rem 0" }}>
-                  Top 10 African Journals Leaderboard
-                </h2>
-                <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem" }}>
-                  Leading African peer-reviewed journals evaluated on publication regularity, citation velocity, and AJCI standards.
-                </p>
-              </div>
-              <a href="/rankings" className="btn btn-secondary btn-sm" style={{ padding: "0.65rem 1.25rem", borderRadius: "10px", flexShrink: 0 }}>
-                View All Journal Rankings <i className="fa-solid fa-arrow-right" style={{ marginLeft: "5px" }}></i>
-              </a>
-            </div>
+              {/* 6. Top 10 African Journals Leaderboard */}
+              <section style={{ padding: "3rem 0", borderTop: "1px solid var(--color-border)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
+                  <div>
+                    <span className="journal-tag" style={{ marginBottom: "0.5rem" }}>Continental Impact</span>
+                    <h2 style={{ fontSize: "1.85rem", fontWeight: 800, color: "var(--color-navy)", margin: "0.3rem 0" }}>
+                      Top 10 African Journals Leaderboard
+                    </h2>
+                    <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem" }}>
+                      Leading African peer-reviewed journals evaluated on publication regularity, citation velocity, and AJCI standards.
+                    </p>
+                  </div>
+                  <a href="/rankings" className="btn btn-secondary btn-sm" style={{ padding: "0.65rem 1.25rem", borderRadius: "10px", flexShrink: 0 }}>
+                    View All Journal Rankings <i className="fa-solid fa-arrow-right" style={{ marginLeft: "5px" }}></i>
+                  </a>
+                </div>
 
-            <div className="table-responsive" style={{ background: "var(--color-bg-card)", borderRadius: "14px", border: "1px solid var(--color-border)", overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.92rem" }}>
-                <thead>
-                  <tr style={{ background: "var(--color-bg-alt)", borderBottom: "1px solid var(--color-border)" }}>
-                    <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", width: "70px" }}>Rank</th>
-                    <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)" }}>Journal Title &amp; Publisher</th>
-                    <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)" }}>Country</th>
-                    <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", textAlign: "center" }}>Status</th>
-                    <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", textAlign: "center" }}>AJCI Score</th>
-                    <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", textAlign: "center" }}>Citations</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loadingTopJournals ? (
-                    <tr>
-                      <td colSpan={6} style={{ textAlign: "center", padding: "3rem", color: "var(--color-text-muted)" }}>
-                        <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: "0.5rem" }}></i> Loading top African journals...
-                      </td>
-                    </tr>
-                  ) : top10Journals.length > 0 ? (
-                    top10Journals.map((j, idx) => (
-                      <tr key={j.id} style={{ borderBottom: "1px solid var(--color-border)", transition: "background 0.2s" }} className="hover-row">
-                        <td style={{ padding: "1rem 1.25rem", fontWeight: 800, color: idx < 3 ? "var(--color-primary)" : "var(--color-navy)" }}>
-                          #{idx + 1}
-                        </td>
-                        <td style={{ padding: "1rem 1.25rem", fontWeight: 700 }}>
-                          <a href={getJournalUrl(j)} style={{ color: "var(--color-navy)", textDecoration: "none" }} className="hover-primary">
-                            {j.name}
-                          </a>
-                          <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 400, marginTop: "2px" }}>
-                            ISSN: {j.issn || j.eissn || "N/A"} • {j.publisherName || "African Academic Publisher"}
-                          </div>
-                        </td>
-                        <td style={{ padding: "1rem 1.25rem", color: "var(--color-text-muted)" }}>
-                          <i className="fa-solid fa-location-dot" style={{ marginRight: "6px", color: "var(--color-primary)" }}></i>
-                          {j.country}
-                        </td>
-                        <td style={{ padding: "1rem 1.25rem", textAlign: "center" }}>
-                          <span style={{ background: "#ecfdf5", color: "#065f46", border: "1px solid #a7f3d0", padding: "0.2rem 0.55rem", borderRadius: "6px", fontWeight: 700, fontSize: "0.78rem", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                            <i className="fa-solid fa-circle-check" style={{ fontSize: "0.7rem" }}></i> Verified
-                          </span>
-                        </td>
-                        <td style={{ padding: "1rem 1.25rem", textAlign: "center", fontWeight: 700, color: "var(--color-primary)" }}>
-                          {Number(j.score || 0).toFixed(3)}
-                        </td>
-                        <td style={{ padding: "1rem 1.25rem", textAlign: "center", fontWeight: 600 }}>
-                          {Number(j.citationCount || 0).toLocaleString()}
-                        </td>
+                <div className="table-responsive" style={{ background: "var(--color-bg-card)", borderRadius: "14px", border: "1px solid var(--color-border)", overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.92rem" }}>
+                    <thead>
+                      <tr style={{ background: "var(--color-bg-alt)", borderBottom: "1px solid var(--color-border)" }}>
+                        <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", width: "70px" }}>Rank</th>
+                        <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)" }}>Journal Title &amp; Publisher</th>
+                        <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)" }}>Country</th>
+                        <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", textAlign: "center" }}>Status</th>
+                        <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", textAlign: "center" }}>AJCI Score</th>
+                        <th style={{ padding: "1rem 1.25rem", fontWeight: 700, color: "var(--color-navy)", textAlign: "center" }}>Citations</th>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={6} style={{ textAlign: "center", padding: "2rem", color: "var(--color-text-muted)" }}>
-                        No indexed journals found in current rankings.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+                    </thead>
+                    <tbody>
+                      {loadingTopJournals ? (
+                        <tr>
+                          <td colSpan={6} style={{ textAlign: "center", padding: "3rem", color: "var(--color-text-muted)" }}>
+                            <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: "0.5rem" }}></i> Loading top African journals...
+                          </td>
+                        </tr>
+                      ) : top10Journals.length > 0 ? (
+                        top10Journals.map((j, idx) => (
+                          <tr key={j.id} style={{ borderBottom: "1px solid var(--color-border)", transition: "background 0.2s" }} className="hover-row">
+                            <td style={{ padding: "1rem 1.25rem", fontWeight: 800, color: idx < 3 ? "var(--color-primary)" : "var(--color-navy)" }}>
+                              #{idx + 1}
+                            </td>
+                            <td style={{ padding: "1rem 1.25rem", fontWeight: 700 }}>
+                              <a href={getJournalUrl(j)} style={{ color: "var(--color-navy)", textDecoration: "none" }} className="hover-primary">
+                                {j.name}
+                              </a>
+                              <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 400, marginTop: "2px" }}>
+                                ISSN: {j.issn || j.eissn || "N/A"} • {j.publisherName || "African Academic Publisher"}
+                              </div>
+                            </td>
+                            <td style={{ padding: "1rem 1.25rem", color: "var(--color-text-muted)" }}>
+                              <i className="fa-solid fa-location-dot" style={{ marginRight: "6px", color: "var(--color-primary)" }}></i>
+                              {j.country}
+                            </td>
+                            <td style={{ padding: "1rem 1.25rem", textAlign: "center" }}>
+                              <span style={{ background: "#ecfdf5", color: "#065f46", border: "1px solid #a7f3d0", padding: "0.2rem 0.55rem", borderRadius: "6px", fontWeight: 700, fontSize: "0.78rem", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                                <i className="fa-solid fa-circle-check" style={{ fontSize: "0.7rem" }}></i> Verified
+                              </span>
+                            </td>
+                            <td style={{ padding: "1rem 1.25rem", textAlign: "center", fontWeight: 700, color: "var(--color-primary)" }}>
+                              {Number(j.score || 0).toFixed(3)}
+                            </td>
+                            <td style={{ padding: "1rem 1.25rem", textAlign: "center", fontWeight: 600 }}>
+                              {Number(j.citationCount || 0).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={6} style={{ textAlign: "center", padding: "2rem", color: "var(--color-text-muted)" }}>
+                            No indexed journals found in current rankings.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
 
-        {/* 7. Where Africa Publishes Scientometrics Feature Banner */}
-        <section style={{ padding: "3.5rem 0", background: "var(--color-bg-base)", borderTop: "1px solid var(--color-border)" }}>
-          <div className="container">
-            <div style={{
-              background: "linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.98))",
-              border: "1px solid rgba(212, 160, 74, 0.3)",
-              borderRadius: "20px",
-              padding: "2.5rem 2.2rem",
-              color: "#ffffff",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "2rem",
-              boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.35)"
-            }}>
-              <div style={{ maxWidth: "700px" }}>
-                <h3 style={{ fontSize: "clamp(1.4rem, 2.8vw, 1.95rem)", fontWeight: 800, margin: "0 0 0.6rem", color: "#ffffff", lineHeight: 1.3 }}>
-                  Where Does Africa Publish? Mapped Across 530,000+ Career Works
-                </h3>
-                <p style={{ fontSize: "0.92rem", color: "#cbd5e1", lineHeight: 1.7, margin: 0 }}>
-                  A public bibliometric analysis tracking publications across 500 top international open-access venues (such as <em>PLOS ONE</em>, <em>Scientific Reports</em>, and <em>The Lancet</em>) alongside 1,900+ sovereign African peer-reviewed journals.
-                </p>
-                <div style={{ display: "flex", gap: "1rem", marginTop: "1.2rem", flexWrap: "wrap", fontSize: "0.82rem" }}>
-                  <div style={{ background: "rgba(255,255,255,0.08)", padding: "0.35rem 0.8rem", borderRadius: "8px" }}>
-                    <strong style={{ color: "#fbbf24" }}>537,000+</strong> Analyzed Works
+              {/* 7. Where Africa Publishes Scientometrics Feature Banner */}
+              <section style={{ padding: "2.5rem 0 3.5rem", borderTop: "1px solid var(--color-border)" }}>
+                <div style={{
+                  background: "linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.98))",
+                  border: "1px solid rgba(212, 160, 74, 0.3)",
+                  borderRadius: "20px",
+                  padding: "2.25rem 2rem",
+                  color: "#ffffff",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "1.5rem",
+                  boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.35)"
+                }}>
+                  <div style={{ maxWidth: "620px" }}>
+                    <h3 style={{ fontSize: "clamp(1.35rem, 2.5vw, 1.85rem)", fontWeight: 800, margin: "0 0 0.6rem", color: "#ffffff", lineHeight: 1.3 }}>
+                      Where Does Africa Publish? Mapped Across 530,000+ Career Works
+                    </h3>
+                    <p style={{ fontSize: "0.9rem", color: "#cbd5e1", lineHeight: 1.7, margin: 0 }}>
+                      A public bibliometric analysis tracking publications across 500 top international open-access venues (such as <em>PLOS ONE</em>, <em>Scientific Reports</em>, and <em>The Lancet</em>) alongside 1,900+ sovereign African peer-reviewed journals.
+                    </p>
+                    <div style={{ display: "flex", gap: "0.85rem", marginTop: "1.1rem", flexWrap: "wrap", fontSize: "0.8rem" }}>
+                      <div style={{ background: "rgba(255,255,255,0.08)", padding: "0.35rem 0.75rem", borderRadius: "8px" }}>
+                        <strong style={{ color: "#fbbf24" }}>537,000+</strong> Analyzed Works
+                      </div>
+                      <div style={{ background: "rgba(255,255,255,0.08)", padding: "0.35rem 0.75rem", borderRadius: "8px" }}>
+                        <strong style={{ color: "#fbbf24" }}>1,900+</strong> Sovereign African Journals
+                      </div>
+                      <div style={{ background: "rgba(255,255,255,0.08)", padding: "0.35rem 0.75rem", borderRadius: "8px" }}>
+                        <strong style={{ color: "#fbbf24" }}>17,000+</strong> Preserved Continental Citations
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ background: "rgba(255,255,255,0.08)", padding: "0.35rem 0.8rem", borderRadius: "8px" }}>
-                    <strong style={{ color: "#fbbf24" }}>1,900+</strong> Sovereign African Journals
-                  </div>
-                  <div style={{ background: "rgba(255,255,255,0.08)", padding: "0.35rem 0.8rem", borderRadius: "8px" }}>
-                    <strong style={{ color: "#fbbf24" }}>17,000+</strong> Preserved Continental Citations
+
+                  <div>
+                    <Link
+                      href="/where-africa-publishes"
+                      className="btn btn-primary"
+                      style={{
+                        padding: "0.8rem 1.4rem",
+                        fontSize: "0.9rem",
+                        fontWeight: 700,
+                        borderRadius: "12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        whiteSpace: "nowrap"
+                      }}
+                    >
+                      <span>Explore Scientometrics Matrix</span>
+                      <i className="fa-solid fa-arrow-right"></i>
+                    </Link>
                   </div>
                 </div>
-              </div>
+              </section>
+            </div>
 
-              <div>
-                <Link
-                  href="/where-africa-publishes"
-                  className="btn btn-primary"
-                  style={{
-                    padding: "0.85rem 1.6rem",
-                    fontSize: "0.95rem",
-                    fontWeight: 700,
-                    borderRadius: "12px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    whiteSpace: "nowrap"
-                  }}
-                >
-                  <span>Explore Scientometrics Matrix</span>
-                  <i className="fa-solid fa-arrow-right"></i>
-                </Link>
-              </div>
+            {/* Right Sidebar: Recent Posts */}
+            <div className="home-posts-sidebar">
+              <RecentPostsSidebar limit={6} />
             </div>
           </div>
-        </section>
+        </div>
 
         {/* 8. Final High-Conversion CTA Banner */}
         <section className="cta-section">

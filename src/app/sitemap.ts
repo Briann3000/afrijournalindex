@@ -3,6 +3,7 @@ import { prisma } from "../lib/db";
 import { ALL_AFRICAN_COUNTRIES } from "./data/african-countries";
 import { slugify, TOP_DISCIPLINE_SLUGS } from "./data/seo-slugs";
 import { getJournalUrl } from "../lib/journal-utils";
+import { getPostUrl } from "../lib/post-utils";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://afrijournalindexing.org";
@@ -55,7 +56,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/posts`,
       lastModified: new Date(),
       changeFrequency: "daily",
-      priority: 0.8,
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/resources`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/forum`,
@@ -230,8 +237,51 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     }));
 
+    // 7. Fetch public scholarly posts for SEO indexing (canonical keyword-rich slug URLs)
+    const publicPosts = await (prisma as any).post.findMany({
+      where: {
+        postType: { notIn: ["MANUSCRIPT_DRAFT", "PRIVATE"] },
+      },
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        updatedAt: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 2000,
+    });
+
+    const postRoutes: MetadataRoute.Sitemap = publicPosts.map((p: any) => ({
+      url: `${baseUrl}${getPostUrl(p)}`,
+      lastModified: p.updatedAt || p.createdAt || new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
+
+    // 8. Fetch published scholarly resources & guides
+    const resources = await prisma.resource.findMany({
+      where: { isPublished: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+        createdAt: true,
+      },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    const resourceRoutes: MetadataRoute.Sitemap = resources.map((r) => ({
+      url: `${baseUrl}/resources/${encodeURIComponent(r.slug)}`,
+      lastModified: r.updatedAt || r.createdAt || new Date(),
+      changeFrequency: "monthly",
+      priority: 0.82,
+    }));
+
     return [
       ...staticRoutes,
+      ...postRoutes,
+      ...resourceRoutes,
       ...countryRoutes,
       ...disciplineRoutes,
       ...journalRoutes,
