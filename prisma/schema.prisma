@@ -52,6 +52,10 @@ model User {
   dossierData   String?     @db.LongText
   resetToken    String?     @db.VarChar(255)
   resetTokenExpiry DateTime?
+  isPeerReviewer Boolean    @default(false)
+  reviewerFields String?    @db.Text
+  reviewerEmailVerified Boolean @default(false)
+  reviewerVerifyToken String? @db.VarChar(100)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   
@@ -69,6 +73,8 @@ model User {
   posts         Post[]
   postComments  PostComment[]
   postLikes     PostLike[]
+  following     ScholarFollow[] @relation("UserFollowing")
+  followers     ScholarFollow[] @relation("UserFollowers")
   reviewRequests ManuscriptReviewRequest[] @relation("AuthorReviewRequests")
   reviewAssignments ManuscriptReviewAssignment[] @relation("ReviewerAssignments")
 
@@ -402,6 +408,9 @@ model Post {
   likesCount      Int           @default(0)
   commentsCount   Int           @default(0)
   sharesCount     Int           @default(0)
+  repostOfId      String?
+  repostOf        Post?         @relation("PostReposts", fields: [repostOfId], references: [id], onDelete: SetNull)
+  reposts         Post[]        @relation("PostReposts")
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -410,8 +419,23 @@ model Post {
 
   @@index([authorId])
   @@index([postType])
+  @@index([repostOfId])
   @@index([createdAt])
   @@map("post")
+}
+
+model ScholarFollow {
+  id          String   @id @default(uuid())
+  followerId  String
+  followingId String
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+  @@map("scholar_follow")
 }
 
 model PostComment {

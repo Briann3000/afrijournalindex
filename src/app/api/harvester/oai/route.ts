@@ -68,23 +68,25 @@ export async function GET(request: Request) {
 
       if (identifier) {
         // Handle single GetRecord
-        const asidMatch = identifier.match(/ASID-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/i);
-        const targetAsid = asidMatch ? asidMatch[0].toUpperCase() : identifier.replace(/.*:/, "").toUpperCase();
+        const asidMatch = identifier.match(/asid-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}/i);
+        const targetAsid = asidMatch ? asidMatch[0].toLowerCase() : identifier.replace(/.*:/, "").toLowerCase();
 
         const user = await prisma.user.findFirst({
           where: {
             OR: [
               { afriScholarId: targetAsid },
+              { afriScholarId: targetAsid.toUpperCase() },
               { id: identifier.replace(/.*:/, "") }
             ]
           }
         });
 
         if (user && user.afriScholarId) {
+          const lowerAsid = user.afriScholarId.toLowerCase();
           recordsXml.push(`
     <record>
       <header>
-        <identifier>oai:afrijournalindexing.org:scholar:${user.afriScholarId}</identifier>
+        <identifier>oai:afrijournalindexing.org:scholar:${lowerAsid}</identifier>
         <datestamp>${user.createdAt.toISOString()}</datestamp>
         <setSpec>scholars</setSpec>
       </header>
@@ -98,8 +100,8 @@ export async function GET(request: Request) {
           <dc:creator>${escapeXml(user.name)}</dc:creator>
           <dc:description>${escapeXml(user.bio || user.department || "Accredited African Scholar")}</dc:description>
           <dc:publisher>${escapeXml(user.institution || "African Academic Institution")}</dc:publisher>
-          <dc:identifier>https://afrijournalindexing.org/scholar/${user.afriScholarId}</dc:identifier>
-          <dc:identifier>urn:asid:${user.afriScholarId}</dc:identifier>
+          <dc:identifier>https://afrijournalindexing.org/scholar/${lowerAsid}</dc:identifier>
+          <dc:identifier>urn:asid:${lowerAsid}</dc:identifier>
           ${user.orcid ? `<dc:relation>https://orcid.org/${escapeXml(user.orcid)}</dc:relation>` : ""}
           ${user.openAlexId ? `<dc:relation>${escapeXml(user.openAlexId)}</dc:relation>` : ""}
           <dc:type>Person / Researcher</dc:type>
@@ -117,10 +119,11 @@ export async function GET(request: Request) {
 
         for (const s of scholars) {
           if (!s.afriScholarId) continue;
+          const lowerAsid = s.afriScholarId.toLowerCase();
           recordsXml.push(`
     <record>
       <header>
-        <identifier>oai:afrijournalindexing.org:scholar:${s.afriScholarId}</identifier>
+        <identifier>oai:afrijournalindexing.org:scholar:${lowerAsid}</identifier>
         <datestamp>${s.createdAt.toISOString()}</datestamp>
         <setSpec>scholars</setSpec>
       </header>
@@ -134,8 +137,8 @@ export async function GET(request: Request) {
           <dc:creator>${escapeXml(s.name)}</dc:creator>
           <dc:description>${escapeXml(s.bio || s.department || "Accredited African Scholar")}</dc:description>
           <dc:publisher>${escapeXml(s.institution || "African Academic Institution")}</dc:publisher>
-          <dc:identifier>https://afrijournalindexing.org/scholar/${s.afriScholarId}</dc:identifier>
-          <dc:identifier>urn:asid:${s.afriScholarId}</dc:identifier>
+          <dc:identifier>https://afrijournalindexing.org/scholar/${lowerAsid}</dc:identifier>
+          <dc:identifier>urn:asid:${lowerAsid}</dc:identifier>
           ${s.orcid ? `<dc:relation>https://orcid.org/${escapeXml(s.orcid)}</dc:relation>` : ""}
           ${s.openAlexId ? `<dc:relation>${escapeXml(s.openAlexId)}</dc:relation>` : ""}
           <dc:type>Person / Researcher</dc:type>

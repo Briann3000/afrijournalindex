@@ -109,14 +109,14 @@ export default function ServicesPage() {
     },
     {
       id: "afrischolar_id",
-      title: "AfriScholar Indexing & Verified ID (ASID)",
+      title: "AfriScholar Indexing & Verified ID (asid)",
       category: "Scholar & Author",
       badge: "Scholar Registry",
       icon: "fa-solid fa-id-card-clip",
       desc: "Continental academic researcher verification linking your ORCID, published papers, institutional affiliations, and scientometrics into a single verified scholar profile.",
       timeline: "24 to 48 Hours",
       deliverables: [
-        "Unique continental ASID identifier and verified researcher badge",
+        "Unique continental asid identifier and verified researcher badge",
         "Automated citation tracking across OpenAlex, Google Scholar, and AJCI",
         "Public researcher portfolio showcase for grant committees and fellowship applications",
         "Instant notification when your research is cited by other African scholars"

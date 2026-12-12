@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     where: {
       OR: [
         { afriScholarId: normalizedAsid },
+        { afriScholarId: normalizedAsid.toUpperCase() },
         { afriScholarId: cleanAsid },
         { legacyAsid: cleanAsid.toUpperCase() },
         { legacyAsid: normalizedAsid.toUpperCase() },
@@ -45,20 +46,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${user.name} | AfriScholar Registry (${user.afriScholarId || normalizedAsid})`;
+  const canonicalAsid = (user.afriScholarId || normalizedAsid).toLowerCase();
+  const title = `${user.name} | AfriScholar Registry (${canonicalAsid})`;
   const desc = `Academic profile of ${user.name}${user.institution ? ` at ${user.institution}` : ""}. Verified metrics: ${user.totalCitations} citations, h-index ${user.hIndex}. Verified Pan-African scholarly registry.`;
 
   return {
     title,
     description: desc,
     alternates: {
-      canonical: `/scholar/${encodeURIComponent(user.afriScholarId || normalizedAsid)}`
+      canonical: `/scholar/${encodeURIComponent(canonicalAsid)}`
     },
     openGraph: {
       title,
       description: desc,
       type: "profile",
-      url: `/scholar/${encodeURIComponent(user.afriScholarId || normalizedAsid)}`,
+      url: `/scholar/${encodeURIComponent(canonicalAsid)}`,
       siteName: "AfriJournal Indexing & AfriScholar Registry"
     },
     twitter: {
@@ -74,11 +76,12 @@ export default async function ScholarCanonicalPage({ params }: Props) {
   const cleanAsid = decodeURIComponent(asid).trim();
   const normalizedAsid = normalizeAfriScholarId(cleanAsid) || cleanAsid;
 
-  // 1. Exact direct match by current ASID or internal UUID
+  // 1. Exact direct match by current asid (case-insensitive) or internal UUID
   let user = await prisma.user.findFirst({
     where: {
       OR: [
         { afriScholarId: normalizedAsid },
+        { afriScholarId: normalizedAsid.toUpperCase() },
         { afriScholarId: cleanAsid },
         { id: cleanAsid }
       ]
@@ -90,9 +93,9 @@ export default async function ScholarCanonicalPage({ params }: Props) {
     }
   });
 
-  // 2. Deterministic 1-to-1 Legacy ASID Resolution:
-  // If user visits an old alphanumeric ASID previously indexed by Google (e.g. ASID-R5GM-5F7N-945Y),
-  // permanently 301-redirect to their exact canonical numeric ASID profile.
+  // 2. Deterministic 1-to-1 Legacy asid Resolution:
+  // If user visits an old alphanumeric asid previously indexed by Google,
+  // permanently 301-redirect to their exact canonical lowercase asid profile.
   if (!user) {
     const legacyMatch = await prisma.user.findFirst({
       where: {
@@ -107,28 +110,29 @@ export default async function ScholarCanonicalPage({ params }: Props) {
     });
 
     if (legacyMatch?.afriScholarId) {
-      redirect(`/scholar/${encodeURIComponent(legacyMatch.afriScholarId)}`);
+      redirect(`/scholar/${encodeURIComponent(legacyMatch.afriScholarId.toLowerCase())}`);
     }
   }
 
   // 3. Fallback for unresolvable inputs:
   if (!user) {
-    const isAsidFormat = /^ASID-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(cleanAsid);
+    const isAsidFormat = /^asid-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/i.test(cleanAsid);
     const isUuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanAsid);
 
     // If visiting a name slug or search term (e.g. /scholar/wanjohi or /scholar/anthony-wanjohi),
     // redirect to the directory search instead of guessing an arbitrary scholar with findFirst
     if (!isAsidFormat && !isUuidFormat) {
-      const searchTerm = cleanAsid.replace(/^ASID-/i, "").replace(/[-_]+/g, " ").trim();
+      const searchTerm = cleanAsid.replace(/^asid-/i, "").replace(/[-_]+/g, " ").trim();
       redirect(`/scholars?q=${encodeURIComponent(searchTerm)}`);
     }
 
     notFound();
   }
 
-  // 4. If accessed by internal UUID, redirect to canonical ASID URL
-  if (user && user.afriScholarId && user.afriScholarId !== cleanAsid) {
-    redirect(`/scholar/${encodeURIComponent(user.afriScholarId)}`);
+  // 4. If accessed by internal UUID or non-canonical casing, redirect to canonical lowercase asid URL
+  const canonicalUserAsid = user.afriScholarId?.toLowerCase();
+  if (canonicalUserAsid && canonicalUserAsid !== cleanAsid) {
+    redirect(`/scholar/${encodeURIComponent(canonicalUserAsid)}`);
   }
 
   // 5. Server-Side Pre-rendering (SSR): Preload complete profile payload on the server

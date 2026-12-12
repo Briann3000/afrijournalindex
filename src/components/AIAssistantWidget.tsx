@@ -10,7 +10,7 @@ interface Message {
 
 const QUICK_QUESTIONS = [
   "How do I index my journal?",
-  "What is AfriScholar ID (ASID)?",
+  "What is AfriScholar ID (asid)?",
   "How can I claim my profile?",
   "Global indexing for Scopus & WoS"
 ];
@@ -250,7 +250,7 @@ export default function AIAssistantWidget() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about indexing, ASID, journals..."
+              placeholder="Ask about indexing, asid, journals..."
               style={{
                 flex: 1,
                 padding: "0.55rem 0.85rem",

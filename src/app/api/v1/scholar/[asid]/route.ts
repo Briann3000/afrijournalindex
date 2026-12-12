@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       return NextResponse.json(
         {
           status: "error",
-          error: "AfriScholar persistent identifier (ASID) parameter is required."
+          error: "AfriScholar persistent identifier (asid) parameter is required."
         },
         { status: 400 }
       );
@@ -41,6 +41,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       where: {
         OR: [
           { afriScholarId: normalizedAsid },
+          { afriScholarId: normalizedAsid.toUpperCase() },
           { afriScholarId: cleanAsid },
           { id: cleanAsid }
         ]
@@ -133,7 +134,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       department: user.department
     });
 
-    const canonicalAsid = user.afriScholarId || normalizedAsid;
+    const canonicalAsid = (user.afriScholarId || normalizedAsid).toLowerCase();
     const verifiedArticles = (user.claims || []).map(c => ({
       title: c.article.title,
       doi: c.article.doi,

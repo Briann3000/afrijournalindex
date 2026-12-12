@@ -239,6 +239,52 @@ export default function Header({ activePage }: HeaderProps) {
                   <i className="fa-solid fa-code-compare" style={{ color: "#f59e0b", width: "20px" }}></i>
                   <span>{t.nav.compare || "Compare Journals"}</span>
                 </a>
+                <a href="/submit" className="nav-dropdown-item">
+                  <i className="fa-solid fa-cloud-arrow-up" style={{ color: "#f59e0b", width: "20px" }}></i>
+                  <span>{t.nav.submit}</span>
+                </a>
+                <a href="/pricing" className="nav-dropdown-item">
+                  <i className="fa-solid fa-tags" style={{ color: "#f59e0b", width: "20px" }}></i>
+                  <span>{t.nav.pricing}</span>
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Dedicated Peer Review Dropdown Menu */}
+          <div className="nav-dropdown-wrapper" style={{ position: "relative" }}>
+            <button 
+              type="button"
+              className={`nav-link nav-dropdown-btn ${activePage === "referee-finder" || activePage === "review" || activePage === "reviewer" ? "active" : ""}`}
+              onClick={() => toggleDropdown("peerreview")}
+              onMouseEnter={() => setOpenDropdown("peerreview")}
+              style={{ background: "none", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
+            >
+              <span>Peer Review</span>
+              <i className="fa-solid fa-chevron-down" style={{ fontSize: "0.68rem", opacity: 0.8, transition: "transform 0.2s", transform: openDropdown === "peerreview" ? "rotate(180deg)" : "rotate(0deg)" }}></i>
+            </button>
+
+            {openDropdown === "peerreview" && (
+              <div 
+                className="nav-dropdown-menu"
+                onMouseLeave={() => setOpenDropdown(null)}
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  left: "0",
+                  minWidth: "240px",
+                  background: "#181820",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  borderRadius: "10px",
+                  padding: "0.6rem 0",
+                  boxShadow: "0 14px 30px rgba(0,0,0,0.6)",
+                  zIndex: 110
+                }}
+              >
+                <a href="/referee-finder" className="nav-dropdown-item">
+                  <i className="fa-solid fa-magnifying-glass-plus" style={{ color: "#f59e0b", width: "20px" }}></i>
+                  <span>Find a Peer Reviewer</span>
+                </a>
                 <a href="/review/submit" className="nav-dropdown-item">
                   <i className="fa-solid fa-user-check" style={{ color: "#f59e0b", width: "20px" }}></i>
                   <span>Lodge for Review</span>
@@ -247,13 +293,9 @@ export default function Header({ activePage }: HeaderProps) {
                   <i className="fa-solid fa-scale-balanced" style={{ color: "#f59e0b", width: "20px" }}></i>
                   <span>Peer Review Portal</span>
                 </a>
-                <a href="/submit" className="nav-dropdown-item">
-                  <i className="fa-solid fa-cloud-arrow-up" style={{ color: "#f59e0b", width: "20px" }}></i>
-                  <span>{t.nav.submit}</span>
-                </a>
-                <a href="/pricing" className="nav-dropdown-item">
-                  <i className="fa-solid fa-tags" style={{ color: "#f59e0b", width: "20px" }}></i>
-                  <span>{t.nav.pricing}</span>
+                <a href="/reviewer/join" className="nav-dropdown-item">
+                  <i className="fa-solid fa-user-plus" style={{ color: "#10b981", width: "20px" }}></i>
+                  <span>Join as Peer Reviewer</span>
                 </a>
               </div>
             )}
@@ -309,7 +351,7 @@ export default function Header({ activePage }: HeaderProps) {
           <div className="nav-dropdown-wrapper" style={{ position: "relative" }}>
             <button 
               type="button"
-              className={`nav-link nav-dropdown-btn ${activePage === "scholars" ? "active" : ""}`}
+              className={`nav-link nav-dropdown-btn ${activePage === "scholars" || activePage === "forum" ? "active" : ""}`}
               onClick={() => toggleDropdown("afrischolar")}
               onMouseEnter={() => setOpenDropdown("afrischolar")}
               style={{ background: "none", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
@@ -343,44 +385,6 @@ export default function Header({ activePage }: HeaderProps) {
                   <i className="fa-solid fa-user-plus" style={{ color: "#10b981", width: "20px" }}></i>
                   <span>Register as an Afri Scholar</span>
                 </a>
-              </div>
-            )}
-          </div>
-
-          {/* Group 3: Community (Posts & Forum) */}
-          <div className="nav-dropdown-wrapper" style={{ position: "relative" }}>
-            <button 
-              type="button"
-              className={`nav-link nav-dropdown-btn ${activePage === "posts" || activePage === "forum" ? "active" : ""}`}
-              onClick={() => toggleDropdown("community")}
-              onMouseEnter={() => setOpenDropdown("community")}
-              style={{ background: "none", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
-            >
-              <span>Community</span>
-              <i className="fa-solid fa-chevron-down" style={{ fontSize: "0.68rem", opacity: 0.8, transition: "transform 0.2s", transform: openDropdown === "community" ? "rotate(180deg)" : "rotate(0deg)" }}></i>
-            </button>
-
-            {openDropdown === "community" && (
-              <div 
-                className="nav-dropdown-menu"
-                onMouseLeave={() => setOpenDropdown(null)}
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  left: "0",
-                  minWidth: "220px",
-                  background: "#181820",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
-                  borderRadius: "10px",
-                  padding: "0.6rem 0",
-                  boxShadow: "0 14px 30px rgba(0,0,0,0.6)",
-                  zIndex: 110
-                }}
-              >
-                <a href="/posts" className="nav-dropdown-item">
-                  <i className="fa-solid fa-scroll" style={{ color: "#f59e0b", width: "20px" }}></i>
-                  <span>Posts</span>
-                </a>
                 <a href="/forum" className="nav-dropdown-item">
                   <i className="fa-solid fa-comments" style={{ color: "#f59e0b", width: "20px" }}></i>
                   <span>AfriScholarChat</span>
@@ -388,6 +392,11 @@ export default function Header({ activePage }: HeaderProps) {
               </div>
             )}
           </div>
+
+          {/* Direct Posts Link */}
+          <a href="/posts" className={`nav-link ${activePage === "posts" ? "active" : ""}`}>
+            Posts
+          </a>
 
           {/* Group 4: Services Dropdown Menu */}
           <div className="nav-dropdown-wrapper" style={{ position: "relative" }}>
@@ -437,7 +446,7 @@ export default function Header({ activePage }: HeaderProps) {
                 </a>
                 <a href="/services#afrischolar_id" className="nav-dropdown-item">
                   <i className="fa-solid fa-id-card-clip" style={{ color: "#8b5cf6", width: "20px" }}></i>
-                  <span>AfriScholar Indexing &amp; Verified ID (ASID)</span>
+                  <span>AfriScholar Indexing &amp; Verified ID (asid)</span>
                 </a>
                 <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.08)", margin: "0.3rem 0" }}></div>
                 <a href="/services" className="nav-dropdown-item" style={{ fontWeight: 700, color: "#f59e0b" }}>
@@ -1096,6 +1105,46 @@ export default function Header({ activePage }: HeaderProps) {
                     <span>{t.nav.compare || "Compare Journals"}</span>
                   </Link>
                   <Link 
+                    href="/submit" 
+                    onClick={() => setIsMobileMenuOpen(false)} 
+                    style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
+                  >
+                    <i className="fa-solid fa-cloud-arrow-up" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
+                    <span>{t.nav.submit}</span>
+                  </Link>
+                  <Link 
+                    href="/pricing" 
+                    onClick={() => setIsMobileMenuOpen(false)} 
+                    style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
+                  >
+                    <i className="fa-solid fa-tags" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
+                    <span>{t.nav.pricing}</span>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Accordion: Peer Review */}
+            <div style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", paddingBottom: "0.75rem" }}>
+              <button
+                type="button"
+                onClick={() => setMobileExpanded(prev => ({ ...prev, peerreview: !prev.peerreview }))}
+                style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", color: "#ffffff", fontSize: "1.05rem", fontWeight: 700, padding: "0.5rem 0", cursor: "pointer" }}
+              >
+                <span>Peer Review</span>
+                <i className="fa-solid fa-chevron-down" style={{ fontSize: "0.8rem", color: "#f59e0b", transform: mobileExpanded.peerreview ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}></i>
+              </button>
+              {mobileExpanded.peerreview && (
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", paddingLeft: "1rem", marginTop: "0.4rem" }}>
+                  <Link 
+                    href="/referee-finder" 
+                    onClick={() => setIsMobileMenuOpen(false)} 
+                    style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
+                  >
+                    <i className="fa-solid fa-magnifying-glass-plus" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
+                    <span>Find a Peer Reviewer</span>
+                  </Link>
+                  <Link 
                     href="/review/submit" 
                     onClick={() => setIsMobileMenuOpen(false)} 
                     style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
@@ -1112,20 +1161,12 @@ export default function Header({ activePage }: HeaderProps) {
                     <span>Peer Review Portal</span>
                   </Link>
                   <Link 
-                    href="/submit" 
+                    href="/reviewer/join" 
                     onClick={() => setIsMobileMenuOpen(false)} 
                     style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
                   >
-                    <i className="fa-solid fa-cloud-arrow-up" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
-                    <span>{t.nav.submit}</span>
-                  </Link>
-                  <Link 
-                    href="/pricing" 
-                    onClick={() => setIsMobileMenuOpen(false)} 
-                    style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
-                  >
-                    <i className="fa-solid fa-tags" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
-                    <span>{t.nav.pricing}</span>
+                    <i className="fa-solid fa-user-plus" style={{ color: "#10b981", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
+                    <span>Join as Peer Reviewer</span>
                   </Link>
                 </div>
               )}
@@ -1246,63 +1287,38 @@ export default function Header({ activePage }: HeaderProps) {
                     <i className="fa-solid fa-user-plus" style={{ width: "16px", color: "#10b981" }}></i>
                     <span>Register as an Afri Scholar</span>
                   </Link>
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Accordion: Community (Posts & Forum) */}
-            <div style={{ borderTop: "1px solid #1e293b", paddingTop: "0.85rem" }}>
-              <button 
-                type="button"
-                onClick={() => toggleMobileSection("community")}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  background: "none",
-                  border: "none",
-                  color: "#ffffff",
-                  fontSize: "1.05rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  padding: "0.4rem 0"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <i className="fa-solid fa-users" style={{ width: "22px", color: "#f59e0b", textAlign: "center" }}></i>
-                  <span>Community</span>
-                </div>
-                <i 
-                  className="fa-solid fa-chevron-down" 
-                  style={{ 
-                    fontSize: "0.8rem", 
-                    color: "#94a3b8",
-                    transition: "transform 0.2s ease",
-                    transform: mobileExpanded.community ? "rotate(180deg)" : "rotate(0deg)"
-                  }}
-                ></i>
-              </button>
-              {mobileExpanded.community && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem", padding: "0.6rem 0 0.4rem 1.75rem" }}>
                   <Link 
-                    href="/posts" 
-                    onClick={() => setIsMobileMenuOpen(false)} 
-                    style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
+                    href="/forum"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    style={{ color: "#94a3b8", textDecoration: "none", fontSize: "0.95rem", display: "flex", alignItems: "center", gap: "8px" }}
                   >
-                    <i className="fa-solid fa-scroll" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
-                    <span>Posts</span>
-                  </Link>
-                  <Link 
-                    href="/forum" 
-                    onClick={() => setIsMobileMenuOpen(false)} 
-                    style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
-                  >
-                    <i className="fa-solid fa-comments" style={{ color: "#f59e0b", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
+                    <i className="fa-solid fa-comments" style={{ width: "16px", color: "#f59e0b" }}></i>
                     <span>AfriScholarChat</span>
                   </Link>
                 </div>
               )}
+            </div>
+
+            {/* Mobile Direct Link: Posts */}
+            <div style={{ borderTop: "1px solid #1e293b", paddingTop: "0.85rem" }}>
+              <Link
+                href="/posts"
+                onClick={() => setIsMobileMenuOpen(false)}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  color: "#ffffff",
+                  fontSize: "1.05rem",
+                  fontWeight: 600,
+                  padding: "0.4rem 0",
+                  textDecoration: "none"
+                }}
+              >
+                <i className="fa-solid fa-scroll" style={{ width: "22px", color: "#f59e0b", textAlign: "center" }}></i>
+                <span>Posts</span>
+              </Link>
             </div>
 
             {/* Mobile Accordion: Services */}
@@ -1378,7 +1394,7 @@ export default function Header({ activePage }: HeaderProps) {
                     style={{ color: "#cbd5e1", fontSize: "0.95rem", padding: "0.4rem 0", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
                   >
                     <i className="fa-solid fa-id-card-clip" style={{ color: "#8b5cf6", width: "18px", fontSize: "0.85rem", textAlign: "center" }}></i>
-                    <span>AfriScholar Indexing &amp; Verified ID (ASID)</span>
+                    <span>AfriScholar Indexing &amp; Verified ID (asid)</span>
                   </Link>
                   <Link 
                     href="/services" 

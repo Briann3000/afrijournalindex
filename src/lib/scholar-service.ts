@@ -144,7 +144,7 @@ export async function fetchScholarProfile(id: string) {
   let user = await prisma.user.findFirst({
     where: {
       OR: [
-        ...(normalizedAsid ? [{ afriScholarId: normalizedAsid }, { legacyAsid: normalizedAsid }] : []),
+        ...(normalizedAsid ? [{ afriScholarId: normalizedAsid }, { afriScholarId: normalizedAsid.toUpperCase() }, { legacyAsid: normalizedAsid }, { legacyAsid: normalizedAsid.toUpperCase() }] : []),
         { afriScholarId: cleanId },
         { legacyAsid: cleanId.toUpperCase() },
         { id: cleanId },
@@ -697,8 +697,8 @@ export async function fetchScholarProfile(id: string) {
   return {
     profile: {
       id: user.id,
-      afriScholarId: user.afriScholarId,
-      legacyAsid: user.legacyAsid,
+      afriScholarId: user.afriScholarId ? user.afriScholarId.toLowerCase() : null,
+      legacyAsid: user.legacyAsid ? user.legacyAsid.toLowerCase() : null,
       name: user.name,
       email: user.email,
       orcid: user.orcid,

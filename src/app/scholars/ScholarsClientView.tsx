@@ -797,8 +797,8 @@ function ScholarsDirectoryContent({
                                       }}
                                       title="AfriScholar ID"
                                     >
-                                      <span style={{ color: "var(--color-primary)", fontWeight: 800 }}>ASID</span>
-                                      <span>{scholar.afriScholarId.replace(/^ASID-/, "")}</span>
+                                      <span style={{ color: "var(--color-primary)", fontWeight: 800 }}>asid</span>
+                                      <span>{scholar.afriScholarId.toLowerCase().replace(/^asid-/, "")}</span>
                                     </span>
                                   )}
                                 </div>

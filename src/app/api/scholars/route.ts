@@ -534,7 +534,7 @@ export async function GET(request: Request) {
 
       return {
         id: u.id,
-        afriScholarId: u.afriScholarId,
+        afriScholarId: u.afriScholarId ? u.afriScholarId.toLowerCase() : null,
         name: u.name,
         email: u.email,
         orcid: u.orcid,

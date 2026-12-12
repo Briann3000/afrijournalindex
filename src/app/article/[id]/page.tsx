@@ -119,7 +119,7 @@ export default async function ArticlePage({
             {article.title}
           </h1>
 
-          {/* Author Bylines / Sovereign ASID Badges */}
+          {/* Author Bylines / Sovereign asid Badges */}
           <div style={{ marginBottom: "1.25rem" }}>
             {article.claims && article.claims.length > 0 ? (
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
@@ -310,7 +310,7 @@ export default async function ArticlePage({
               href={`/api/v1/article/${article.id}/crossref`}
               download={`${article.id.slice(0, 8)}_crossref.xml`}
               className="btn btn-outline-secondary btn-sm"
-              title="Download Crossref Schema 5.3.1 Deposit XML with author ASID & ORCID metadata"
+              title="Download Crossref Schema 5.3.1 Deposit XML with author asid & ORCID metadata"
             >
               <i className="fa-solid fa-code" style={{ marginRight: "6px" }}></i>
               Crossref XML

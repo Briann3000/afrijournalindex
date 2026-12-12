@@ -21,8 +21,8 @@ Journal Indexing:
 - Apply online via the Services or Submit page on afrijournalindexing.org.
 - Global Indexation Pathway: Compliance reviews and readiness support for Scopus and Web of Science (WoS).
 
-AfriScholar ID (ASID):
-- 12-digit persistent identifier (ASID-XXXX-XXXX-XXXX) for African researchers.
+AfriScholar ID (asid):
+- 12-digit persistent identifier (asid-xxxx-xxxx-xxxx) for African researchers.
 - Connects with ORCID, OpenAlex, and Google Scholar.
 - Scholars can claim profiles, curate works, and download an authenticated academic PDF dossier.
 `;

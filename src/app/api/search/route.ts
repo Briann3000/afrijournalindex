@@ -63,14 +63,20 @@ export async function GET(request: Request) {
     const tokens = tokenizeQuery(q);
     const cleanQ = q.replace(/^["']|["']$/g, "").trim();
     const upperCleanQ = cleanQ.toUpperCase();
-    const isDirectAsidQuery = upperCleanQ.startsWith("ASID-") || /^ASID/i.test(upperCleanQ);
+    const lowerCleanQ = cleanQ.toLowerCase();
+    const isDirectAsidQuery = lowerCleanQ.startsWith("asid-") || /^asid/i.test(cleanQ);
 
     // ==========================================
-    // 0. High-Priority Direct ASID Interceptor (<1ms)
+    // 0. High-Priority Direct asid Interceptor (<1ms)
     // ==========================================
     if (isDirectAsidQuery) {
       const exactScholar = await prisma.user.findFirst({
-        where: { afriScholarId: upperCleanQ },
+        where: {
+          OR: [
+            { afriScholarId: lowerCleanQ },
+            { afriScholarId: upperCleanQ }
+          ]
+        },
         select: {
           id: true,
           name: true,
@@ -114,7 +120,7 @@ export async function GET(request: Request) {
           id: exactScholar.id,
           name: exactScholar.name,
           email: exactScholar.email,
-          afriScholarId: exactScholar.afriScholarId,
+          afriScholarId: exactScholar.afriScholarId.toLowerCase(),
           institution: exactScholar.institution || "African University",
           broadDiscipline: exactScholar.department || "Academic Research",
           articlesCount: scholarArticles.length,
@@ -311,7 +317,7 @@ export async function GET(request: Request) {
           id: u.id,
           name: u.name,
           email: u.email,
-          afriScholarId: u.afriScholarId,
+          afriScholarId: u.afriScholarId ? u.afriScholarId.toLowerCase() : null,
           institution: u.institution || "African University",
           broadDiscipline,
           articlesCount: u.claims.length || (u.hIndex > 0 ? Math.max(1, Math.round(u.hIndex * 1.8)) : 10),

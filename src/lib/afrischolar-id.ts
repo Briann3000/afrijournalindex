@@ -1,8 +1,8 @@
 /**
- * AfriScholar ID (ASID) - Pan-African Scholar Persistent Digital Identifier
+ * AfriScholar ID (asid) - Pan-African Scholar Persistent Digital Identifier
  * 
- * Standard Format: ASID-XXXX-XXXX-XXXX
- * - 12 numeric digits in 3 groups of 4 separated by hyphens (e.g. ASID-4821-9504-2946).
+ * Standard Format: asid-xxxx-xxxx-xxxx
+ * - 12 numeric digits in 3 groups of 4 separated by hyphens (e.g. asid-4821-9504-2946).
  * - Position 1 to 11: 11 digits (0-9).
  * - Position 12: Modulo-10 (Luhn-style weighted) checksum digit to ensure integrity.
  */
@@ -26,7 +26,7 @@ export function computeChecksum(payload11: string): string {
 
 /**
  * Generates a new formatted AfriScholar ID with 12 numbers only and a valid checksum.
- * Example output: "ASID-4821-9504-2946"
+ * Example output: "asid-4821-9504-2946"
  */
 export function generateAfriScholarId(): string {
   let payload = "";
@@ -41,13 +41,13 @@ export function generateAfriScholarId(): string {
   const checkDigit = computeChecksum(payload);
   const full12 = payload + checkDigit;
   
-  // Format as ASID-XXXX-XXXX-XXXX
-  return `ASID-${full12.slice(0, 4)}-${full12.slice(4, 8)}-${full12.slice(8, 12)}`;
+  // Format as asid-xxxx-xxxx-xxxx
+  return `asid-${full12.slice(0, 4)}-${full12.slice(4, 8)}-${full12.slice(8, 12)}`;
 }
 
 /**
- * Normalizes user input into a clean canonical ASID string if valid, or null.
- * Accepts full URLs (e.g. "https://afrijournal.org/scholar/ASID-..."), raw IDs, or numbers.
+ * Normalizes user input into a clean canonical lowercase asid string if valid, or null.
+ * Accepts full URLs (e.g. "https://afrijournal.org/scholar/asid-..."), raw IDs, or numbers.
  */
 export function normalizeAfriScholarId(input: string | null | undefined): string | null {
   if (!input) return null;
@@ -58,10 +58,10 @@ export function normalizeAfriScholarId(input: string | null | undefined): string
   // Strip any leading query string param name e.g. "id="
   clean = clean.replace(/^[?&]?id=/i, "");
 
-  // If starts with ASID-, extract parts
-  if (clean.toUpperCase().startsWith("ASID-")) {
+  // If starts with asid- / ASID-, extract parts
+  if (clean.toLowerCase().startsWith("asid-")) {
     clean = clean.slice(5);
-  } else if (clean.toUpperCase().startsWith("ASID")) {
+  } else if (clean.toLowerCase().startsWith("asid")) {
     clean = clean.slice(4);
   }
 
@@ -70,13 +70,13 @@ export function normalizeAfriScholarId(input: string | null | undefined): string
 
   // Pure 12-digit numeric match
   if (/^\d{12}$/.test(rawChars)) {
-    return `ASID-${rawChars.slice(0, 4)}-${rawChars.slice(4, 8)}-${rawChars.slice(8, 12)}`;
+    return `asid-${rawChars.slice(0, 4)}-${rawChars.slice(4, 8)}-${rawChars.slice(8, 12)}`;
   }
 
   // Legacy fallback: if old alphanumeric 12-char ID is passed during transition, format it consistently
   if (/^[0-9A-Za-z]{12}$/.test(rawChars)) {
-    const upper = rawChars.toUpperCase();
-    return `ASID-${upper.slice(0, 4)}-${upper.slice(4, 8)}-${upper.slice(8, 12)}`;
+    const lower = rawChars.toLowerCase();
+    return `asid-${lower.slice(0, 4)}-${lower.slice(4, 8)}-${lower.slice(8, 12)}`;
   }
 
   return null;
@@ -104,13 +104,13 @@ export function isValidAfriScholarId(input: string | null | undefined): boolean 
   }
 
   // Allow legacy 12-char alphanumeric during transition
-  return /^[0-9A-Z]{12}$/.test(digitsOnly);
+  return /^[0-9a-z]{12}$/i.test(digitsOnly);
 }
 
 /**
  * Returns canonical public resolver URL for an AfriScholar ID.
  */
 export function getAfriScholarUrl(asid: string): string {
-  const normalized = normalizeAfriScholarId(asid) || asid;
+  const normalized = normalizeAfriScholarId(asid) || asid.toLowerCase();
   return `/scholar/${encodeURIComponent(normalized)}`;
 }

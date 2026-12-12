@@ -205,8 +205,8 @@ export default function ResearcherProfileContent({
         amount: 2500,
         currency: "KES",
         title: "Verified AfriScholar ID Certification",
-        description: `Official ASID Certification & Attestation for ${profile?.name || "African Scholar"}`,
-        api_ref: `ASID_${targetId}`
+        description: `Official asid Certification & Attestation for ${profile?.name || "African Scholar"}`,
+        api_ref: `asid_${targetId}`
       });
     } else {
       alert("Payment gateway is initializing. Please try again in a few seconds.");
@@ -1123,9 +1123,9 @@ export default function ResearcherProfileContent({
     const media = dossierState.media || [];
     const memberships = dossierState.memberships || [];
 
-    const asid = profile.afriScholarId || `ASID-${profile.id.slice(0, 8).toUpperCase()}`;
+    const asid = (profile.afriScholarId || `asid-${profile.id.slice(0, 8)}`).toLowerCase();
     const canonicalUrl = profile.afriScholarId
-      ? `https://afrijournalindexing.org/scholar/${profile.afriScholarId}`
+      ? `https://afrijournalindexing.org/scholar/${profile.afriScholarId.toLowerCase()}`
       : `https://afrijournalindexing.org/researcher?id=${profile.id}`;
 
     let qrDataUrl: string | null = null;
@@ -1307,7 +1307,7 @@ export default function ResearcherProfileContent({
         doc.setFont("helvetica", "bold");
         doc.setFontSize(4.5);
         doc.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
-        doc.text("SCAN TO VERIFY ASID", 183, y + 25, { align: "center" });
+        doc.text("SCAN TO VERIFY asid", 183, y + 25, { align: "center" });
       }
 
       doc.setFont("helvetica", "bold");
@@ -1659,7 +1659,7 @@ export default function ResearcherProfileContent({
       const profileMatrixRows: CellDef[][] = [
         [
           { text: "AfriJournal Scholar Index", isBold: true },
-          `ASID-${profile.id.slice(0, 8).toUpperCase()}`,
+          (profile.afriScholarId || `asid-${profile.id.slice(0, 8)}`).toLowerCase(),
           { text: `afrijournal.org/researcher?id=${profile.id}`, url: `https://afrijournal.org/researcher?id=${profile.id}` }
         ]
       ];
@@ -2313,17 +2313,17 @@ export default function ResearcherProfileContent({
                         fontWeight: 800,
                         letterSpacing: "0.03em"
                       }}>
-                        ASID
+                        asid
                       </span>
                       <span style={{ fontFamily: "monospace", letterSpacing: "0.02em" }}>
-                        {profile.afriScholarId}
+                        {profile.afriScholarId.toLowerCase()}
                       </span>
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (typeof navigator !== "undefined" && navigator.clipboard) {
-                            const fullAsidUrl = `https://afrijournalindexing.org/scholar/${profile.afriScholarId}`;
+                            const fullAsidUrl = `https://afrijournalindexing.org/scholar/${profile.afriScholarId.toLowerCase()}`;
                             navigator.clipboard.writeText(fullAsidUrl);
                             showToast("AfriScholar profile URL copied to clipboard!");
                           }
@@ -7222,7 +7222,7 @@ export default function ResearcherProfileContent({
                 <div style={{ display: "inline-block", background: "rgba(245, 158, 11, 0.15)", border: "1px solid rgba(245, 158, 11, 0.4)", borderRadius: "6px", padding: "0.4rem 1rem", marginBottom: "1.25rem" }}>
                   <span style={{ fontSize: "0.75rem", color: "#94a3b8", display: "block" }}>Permanent African Scholar Identifier</span>
                   <strong style={{ fontSize: "1rem", color: "#fbbf24", letterSpacing: "1px" }}>
-                    {(profile as any)?.asid || `ASID-2026-${((profile as any)?.countryCode || (profile.country === "Kenya" ? "KE" : profile.country === "Nigeria" ? "NG" : profile.country === "South Africa" ? "ZA" : "AF")).slice(0, 2).toUpperCase()}-${(profile.id || targetId || "0000").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase()}`}
+                    {((profile as any)?.asid || profile.afriScholarId || `asid-2026-${((profile as any)?.countryCode || (profile.country === "Kenya" ? "ke" : profile.country === "Nigeria" ? "ng" : profile.country === "South Africa" ? "za" : "af")).slice(0, 2).toLowerCase()}-${(profile.id || targetId || "0000").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toLowerCase()}`).toLowerCase()}
                   </strong>
                 </div>
 
@@ -7244,7 +7244,7 @@ export default function ResearcherProfileContent({
 
               {/* Information & Action Section */}
               <div style={{ fontSize: "0.86rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: "1.5rem" }}>
-                The <strong>Verified AfriScholar ID (ASID)</strong> is the continental standard for African research identity. It provides permanent cryptographic attribution for academic promotion reviews, institutional grant applications, and peer review credentialing.
+                The <strong>Verified AfriScholar ID (asid)</strong> is the continental standard for African research identity. It provides permanent cryptographic attribution for academic promotion reviews, institutional grant applications, and peer review credentialing.
               </div>
 
               <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "flex-end" }}>

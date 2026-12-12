@@ -7,35 +7,56 @@
 
 :root {
     /* Brand & Accent Colors */
-    --color-primary: #b45309;        /* Warm Amber / Ochre for high-contrast legible text on light bg */
-    --color-primary-hover: #92400e;  /* Deep Ochre Hover */
-    --color-primary-light: #fef3c7;  /* Soft Warm Amber Tint */
-    --color-secondary: #c2410c;      /* Terracotta Clay Accent */
+    --color-primary: #b45309;
+    /* Warm Amber / Ochre for high-contrast legible text on light bg */
+    --color-primary-hover: #92400e;
+    /* Deep Ochre Hover */
+    --color-primary-light: #fef3c7;
+    /* Soft Warm Amber Tint */
+    --color-secondary: #c2410c;
+    /* Terracotta Clay Accent */
     --color-secondary-hover: #9a3412;
-    --color-accent-green: #059669;   /* Verified Emerald Green */
+    --color-accent-green: #059669;
+    /* Verified Emerald Green */
 
     /* Nav & Dark Surface Accents (Used on Dark Header & Footer) */
-    --color-amber-nav: #f59e0b;      /* Bright Warm Amber for Dark Backgrounds */
+    --color-amber-nav: #f59e0b;
+    /* Bright Warm Amber for Dark Backgrounds */
     --color-amber-nav-hover: #fbbf24;
-    --color-header-bg: #121217;      /* Rich Dark Charcoal for Header */
-    --color-footer-bg: #0c0c10;      /* Rich Dark Charcoal Black for Footer */
-    
+    --color-header-bg: #121217;
+    /* Rich Dark Charcoal for Header */
+    --color-footer-bg: #0c0c10;
+    /* Rich Dark Charcoal Black for Footer */
+
     /* Neutral / Light Canvas */
-    --color-bg-base: #f8fafc;        /* Soft Slate Canvas */
-    --color-bg-alt: #f1f5f9;         /* Soft Slate Section Fill */
-    --color-bg-card: #ffffff;        /* Pure White Card */
-    --color-bg-card-subtle: #f8fafc; /* Subtle Container Fill */
-    --color-border: #e2e8f0;         /* Crisp Slate 200 Border */
-    --color-border-hover: #b45309;   /* Warm Amber Hover Border */
-    --color-border-subtle: #f1f5f9;  /* Subtle Border */
-    
+    --color-bg-base: #f8fafc;
+    /* Soft Slate Canvas */
+    --color-bg-alt: #f1f5f9;
+    /* Soft Slate Section Fill */
+    --color-bg-card: #ffffff;
+    /* Pure White Card */
+    --color-bg-card-subtle: #f8fafc;
+    /* Subtle Container Fill */
+    --color-border: #e2e8f0;
+    /* Crisp Slate 200 Border */
+    --color-border-hover: #b45309;
+    /* Warm Amber Hover Border */
+    --color-border-subtle: #f1f5f9;
+    /* Subtle Border */
+
     /* Razor-Sharp Text Colors (High Contrast on Light Canvas) */
-    --color-text-main: #0f172a;      /* Deep Navy / Slate 900 for Headlines & High Legibility */
-    --color-text-body: #1e293b;      /* Slate 800 Solid Body Text */
-    --color-text-muted: #64748b;     /* Slate 500 Clearly Legible Muted Text */
-    --color-text-light: #64748b;     /* Slate 500 Alias */
-    --color-text-lighter: #64748b;   /* Slate 500 High-Contrast Accessible Text */
-    --color-text-subtle: #64748b;    /* Slate 500 High-Contrast Accessible Text */
+    --color-text-main: #0f172a;
+    /* Deep Navy / Slate 900 for Headlines & High Legibility */
+    --color-text-body: #1e293b;
+    /* Slate 800 Solid Body Text */
+    --color-text-muted: #64748b;
+    /* Slate 500 Clearly Legible Muted Text */
+    --color-text-light: #64748b;
+    /* Slate 500 Alias */
+    --color-text-lighter: #64748b;
+    /* Slate 500 High-Contrast Accessible Text */
+    --color-text-subtle: #64748b;
+    /* Slate 500 High-Contrast Accessible Text */
     --color-navy: #0f172a;
 
     /* Form Controls */
@@ -58,7 +79,9 @@
 }
 
 /* Base resets */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -82,7 +105,12 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     color: var(--color-text-main);
     font-weight: 700;
 }
@@ -421,7 +449,7 @@ a[href*="scholar.google.com"]:hover {
     padding: 0;
 }
 
-.page-wrapper > main {
+.page-wrapper>main {
     flex: 1 0 auto;
 }
 
@@ -475,7 +503,10 @@ a[href*="scholar.google.com"]:hover {
     gap: 0.35rem;
 }
 
-.form-control, .form-select, .form-input, .form-textarea {
+.form-control,
+.form-select,
+.form-input,
+.form-textarea {
     width: 100%;
     padding: 0.75rem 1rem;
     font-size: 0.95rem;
@@ -488,16 +519,23 @@ a[href*="scholar.google.com"]:hover {
     transition: var(--transition);
 }
 
-.form-control::placeholder, .form-input::placeholder, .form-textarea::placeholder {
+.form-control::placeholder,
+.form-input::placeholder,
+.form-textarea::placeholder {
     color: var(--color-text-lighter);
 }
 
-.form-control:focus, .form-select:focus, .form-input:focus, .form-textarea:focus {
+.form-control:focus,
+.form-select:focus,
+.form-input:focus,
+.form-textarea:focus {
     border-color: var(--input-border-focus);
     box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.15);
 }
 
-.form-control:disabled, .form-select:disabled, .form-input:disabled {
+.form-control:disabled,
+.form-select:disabled,
+.form-input:disabled {
     background-color: var(--color-bg-alt);
     cursor: not-allowed;
     opacity: 0.75;
@@ -805,7 +843,7 @@ a[href*="scholar.google.com"]:hover {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
     text-align: center;
 }
@@ -918,7 +956,7 @@ a[href*="scholar.google.com"]:hover {
     border-radius: var(--border-radius);
     padding: 2rem;
     display: flex;
-    min-width: 0;                  
+    min-width: 0;
     flex-direction: column;
     justify-content: space-between;
     transition: var(--transition);
@@ -1293,6 +1331,7 @@ a[href*="scholar.google.com"]:hover {
     0% {
         transform: translateX(0);
     }
+
     100% {
         transform: translateX(-50%);
     }
@@ -1403,9 +1442,11 @@ a[href*="scholar.google.com"]:hover {
     .nav-menu {
         display: none !important;
     }
+
     .desktop-actions {
         display: none !important;
     }
+
     .menu-toggle {
         display: block !important;
     }
@@ -1417,23 +1458,30 @@ a[href*="scholar.google.com"]:hover {
         gap: 2.5rem !important;
         text-align: center;
     }
+
     .hero-content {
         align-items: center;
     }
+
     .hero-title {
         font-size: clamp(2rem, 5vw, 2.6rem) !important;
     }
+
     .stats-grid {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 1rem !important;
     }
-    .valprop-grid, .journals-grid {
+
+    .valprop-grid,
+    .journals-grid {
         grid-template-columns: 1fr !important;
     }
+
     .step-track-light {
         grid-template-columns: 1fr !important;
         gap: 1.25rem !important;
     }
+
     .step-track-light::before {
         display: none !important;
     }
@@ -1446,41 +1494,51 @@ a[href*="scholar.google.com"]:hover {
         padding-right: 1rem !important;
         box-sizing: border-box !important;
     }
+
     .header-container {
         height: 64px !important;
         width: 100% !important;
         padding: 0 1rem !important;
         box-sizing: border-box !important;
     }
+
     .header-actions {
         gap: 0.35rem !important;
     }
+
     .lang-selector {
         padding-left: 0.5rem !important;
         padding-right: 20px !important;
         font-size: 0.78rem !important;
     }
+
     .page-title {
         font-size: clamp(1.6rem, 4vw, 2.2rem) !important;
     }
+
     .hero-cta-group {
         justify-content: center;
         width: 100%;
     }
+
     .hero-cta-group .btn {
         width: 100%;
         justify-content: center;
     }
+
     .footer-grid {
         grid-template-columns: 1fr !important;
         gap: 2rem !important;
     }
+
     .footer-bottom-flex {
         flex-direction: column;
         text-align: center;
         gap: 0.75rem;
     }
-    .glass-card, .card-surface {
+
+    .glass-card,
+    .card-surface {
         padding: 1.25rem !important;
     }
 }
@@ -1498,9 +1556,11 @@ a[href*="scholar.google.com"]:hover {
         width: 100% !important;
         overflow-x: hidden !important;
     }
+
     .scholars-desktop-table {
         display: none !important;
     }
+
     .scholars-mobile-cards {
         display: flex !important;
     }
@@ -1510,6 +1570,7 @@ a[href*="scholar.google.com"]:hover {
     .scholars-desktop-table {
         display: block !important;
     }
+
     .scholars-mobile-cards {
         display: none !important;
     }
@@ -1520,12 +1581,15 @@ a[href*="scholar.google.com"]:hover {
         padding: 1.5rem 0.5rem 4rem !important;
         width: 100% !important;
     }
+
     .institution-desktop-table {
         display: none !important;
     }
+
     .institution-mobile-cards {
         display: flex !important;
     }
+
     .institution-tabs-wrapper {
         max-width: 100% !important;
     }
@@ -1535,6 +1599,7 @@ a[href*="scholar.google.com"]:hover {
     .institution-desktop-table {
         display: block !important;
     }
+
     .institution-mobile-cards {
         display: none !important;
     }
@@ -1545,9 +1610,11 @@ a[href*="scholar.google.com"]:hover {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 0.75rem !important;
     }
+
     .institution-metrics-grid .institution-metric-card {
         padding: 1rem 0.6rem !important;
     }
+
     .institution-metrics-grid .metric-big-number {
         font-size: 1.6rem !important;
     }
@@ -1557,39 +1624,56 @@ a[href*="scholar.google.com"]:hover {
     .stats-grid {
         grid-template-columns: 1fr !important;
     }
-    .form-control, .form-select, input, select, textarea {
-        font-size: 16px !important; /* Prevents auto-zoom on iOS Safari */
-        min-height: 44px; /* Accessible touch target */
+
+    .form-control,
+    .form-select,
+    input,
+    select,
+    textarea {
+        font-size: 16px !important;
+        /* Prevents auto-zoom on iOS Safari */
+        min-height: 44px;
+        /* Accessible touch target */
     }
+
     .btn {
         min-height: 44px;
     }
+
     .header-container {
         height: 60px !important;
         padding: 0 0.6rem !important;
         gap: 0.4rem !important;
     }
+
     .logo {
         font-size: 1.05rem !important;
         gap: 6px !important;
     }
+
     .logo-badge-container {
         width: 34px !important;
         height: 34px !important;
         border-radius: 8px !important;
     }
+
     .logo-text-afri {
         font-size: 1.1rem !important;
     }
+
     .logo-text-journal {
         font-size: 1.1rem !important;
     }
+
     .lang-selector-wrapper {
-        display: none !important; /* Move language selector to mobile drawer on small screens */
+        display: none !important;
+        /* Move language selector to mobile drawer on small screens */
     }
+
     .header-actions {
         gap: 0.25rem !important;
     }
+
     .menu-toggle {
         padding: 6px !important;
         font-size: 1.25rem !important;
@@ -1605,7 +1689,8 @@ a[href*="scholar.google.com"]:hover {
         margin: 10mm 12mm;
     }
 
-    html, body {
+    html,
+    body {
         background: #ffffff !important;
         color: #0f172a !important;
         margin: 0 !important;
@@ -1624,7 +1709,7 @@ a[href*="scholar.google.com"]:hover {
         display: none !important;
     }
 
-    body.printing-certificate main > div:not(.certificate-modal-wrapper) {
+    body.printing-certificate main>div:not(.certificate-modal-wrapper) {
         display: none !important;
     }
 
@@ -1717,16 +1802,19 @@ a[href*="scholar.google.com"]:hover {
         grid-template-columns: 1fr !important;
         gap: 1.5rem !important;
     }
+
     .referee-sidebar-card {
         position: static !important;
     }
 }
 
 @media (max-width: 640px) {
+
     .services-main-container,
     .referee-main-container {
         padding: 1.25rem 0.75rem 3rem !important;
     }
+
     .referee-sidebar-card {
         padding: 1rem !important;
     }
@@ -1736,119 +1824,152 @@ a[href*="scholar.google.com"]:hover {
    AfriJournal Posts Feed — Mobile Responsive Grid & Margin Optimization
 ------------------------------------------------------------- */
 .posts-feed-grid {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 1.75rem;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.posts-sidebar-left {
-  position: sticky;
-  top: 5.5rem;
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-height: calc(100vh - 6.5rem);
-  overflow-y: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 1.75rem;
+    align-items: flex-start;
+    width: 100%;
 }
 
 .posts-sidebar-right {
-  display: none !important;
+    position: sticky;
+    top: 5.5rem;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+}
+
+.home-posts-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 1.75rem;
+    align-items: start;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    box-sizing: border-box;
+}
+
+.home-posts-sidebar {
+    position: sticky;
+    top: 5.5rem;
+    padding: 1.5rem 0 2.5rem;
+}
+
+@media (max-width: 1120px) {
+    .home-posts-layout {
+        grid-template-columns: 1fr;
+        padding: 0 1rem;
+    }
+
+    .home-posts-sidebar {
+        position: static;
+        padding: 0 0 2.5rem;
+    }
 }
 
 .posts-main-feed {
-  min-width: 0;
-  width: 100%;
+    min-width: 0;
+    width: 100%;
 }
 
 @media (max-width: 1024px) {
-  .posts-feed-grid {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-  .posts-sidebar-right {
-    display: none !important;
-  }
+    .posts-feed-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .posts-sidebar-right {
+        display: none !important;
+    }
 }
 
 @media (max-width: 768px) {
-  .posts-feed-grid {
-    display: block !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .posts-sidebar-left {
-    display: none !important;
-  }
-  .posts-sidebar-right {
-    display: none !important;
-  }
-  .posts-mobile-nav-bar {
-    display: flex !important;
-  }
-  .posts-mobile-drawer-content {
-    display: block !important;
-  }
-  .posts-main-feed {
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-  .posts-container-main {
-    padding: 0.75rem 0.5rem !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
+    .posts-feed-grid {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .posts-sidebar-left {
+        display: none !important;
+    }
+
+    .posts-sidebar-right {
+        display: none !important;
+    }
+
+    .posts-mobile-nav-bar {
+        display: flex !important;
+    }
+
+    .posts-mobile-drawer-content {
+        display: block !important;
+    }
+
+    .posts-main-feed {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .posts-container-main {
+        padding: 0.75rem 0.5rem !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
 }
 
 /* -------------------------------------------------------------
    AfriScholarChat Forum Mobile Responsiveness
 ------------------------------------------------------------- */
 .forum-grid-container {
-  display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
-  width: 100%;
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    width: 100%;
 }
 
 @media (max-width: 900px) {
-  .forum-grid-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 1.5rem !important;
-    width: 100% !important;
-  }
-  .forum-grid-container aside {
-    position: static !important;
-    width: 100% !important;
-  }
+    .forum-grid-container {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.5rem !important;
+        width: 100% !important;
+    }
+
+    .forum-grid-container aside {
+        position: static !important;
+        width: 100% !important;
+    }
 }
 
 /* -------------------------------------------------------------
    Services Master-Detail Grid Responsiveness
 ------------------------------------------------------------- */
 .services-master-grid {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 2.25rem;
-  align-items: start;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: start;
 }
 
 @media (max-width: 900px) {
-  .services-master-grid {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 1.5rem !important;
-  }
-  .services-master-grid aside {
-    width: 100% !important;
-  }
-  .services-master-grid section {
-    width: 100% !important;
-    padding: 1.25rem !important;
-  }
+    .services-master-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.5rem !important;
+    }
+
+    .services-master-grid aside {
+        width: 100% !important;
+    }
+
+    .services-master-grid section {
+        width: 100% !important;
+        padding: 1.25rem !important;
+    }
 }
-
-
